@@ -1,0 +1,48 @@
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
+import "./globals.css";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { SearchOverlay } from "@/components/layout/SearchOverlay";
+import { Toaster } from "@/components/ui/Toaster";
+import { QuickView } from "@/components/product/QuickView";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: { default: "Skin by Ama — Body care, fragrance & rituals", template: "%s · Skin by Ama" },
+  description:
+    "Lotions, body creams, soaps, supplements, perfumes, deodorants and body mists from Skin by Ama. Delivered across Lagos and Nigeria.",
+  openGraph: { type: "website", siteName: "Skin by Ama", images: ["/brand/og.png"] },
+  icons: { icon: "/brand/icon.png" },
+};
+
+export const viewport: Viewport = { themeColor: "#1a0f07" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
+      <body className="min-h-dvh">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cream focus:px-4 focus:py-2">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+        <CartDrawer />
+        <SearchOverlay />
+        <QuickView />
+        <Toaster />
+      </body>
+    </html>
+  );
+}

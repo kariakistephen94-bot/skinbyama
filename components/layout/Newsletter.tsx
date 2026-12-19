@@ -1,0 +1,55 @@
+"use client";
+import { useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
+
+export function Newsletter() {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [msg, setMsg] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setState("loading");
+    const res = await fetch("/api/newsletter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (res?.ok) {
+      setState("done");
+      setEmail("");
+    } else {
+      setState("error");
+      setMsg(data?.error ?? "Something went wrong. Please try again.");
+    }
+  }
+
+  if (state === "done")
+    return (
+      <p className="mt-8 flex items-center gap-2 text-[14px] text-sand">
+        <Check size={16} /> You&apos;re on the list. Welcome.
+      </p>
+    );
+
+  return (
+    <form onSubmit={submit} className="mt-8">
+      <div className="flex border-b border-espresso/30 focus-within:border-espresso">
+        <label htmlFor="nl-email" className="sr-only">Email address</label>
+        <input
+          id="nl-email"
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Your email address"
+          className="h-12 flex-1 bg-transparent text-[15px] text-espresso outline-none placeholder:text-espresso/40"
+        />
+        <button disabled={state === "loading"} aria-label="Subscribe" className="px-2 text-espresso transition-transform hover:translate-x-1">
+          <ArrowRight size={18} strokeWidth={1.4} />
+        </button>
+      </div>
+      {state === "error" && <p className="mt-2 text-[12px] text-sand">{msg}</p>}
+    </form>
+  );
+}

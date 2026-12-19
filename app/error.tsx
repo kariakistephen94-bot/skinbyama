@@ -1,0 +1,10 @@
+"use client";
+export default function Error({ reset }: { error: Error; reset: () => void }) {
+  return (
+    <div className="container-x flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
+      <h1 className="display text-[clamp(2.6rem,6vw,5rem)]">Something went wrong.</h1>
+      <p className="mt-4 text-[15px] text-clay">Please try again — if it keeps happening, contact us.</p>
+      <button onClick={reset} className="btn-primary mt-10">Try again</button>
+    </div>
+  );
+}
