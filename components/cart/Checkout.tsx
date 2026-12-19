@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Lock, Loader2 } from "lucide-react";
+import { AlertCircle, Lock, Loader2 } from "lucide-react";
 import { useCart, useCartSummary } from "@/lib/cart";
 import { brand } from "@/lib/catalog";
 import { getCategory } from "@/lib/commerce";
@@ -16,7 +16,7 @@ const states = ["Lagos","Abia","Abuja (FCT)","Adamawa","Akwa Ibom","Anambra","Ba
 export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
   const router = useRouter();
   const { items, subtotal } = useCartSummary();
-  const { lines, setQty, clear } = useCart();
+  const { lines, setQty } = useCart();
   const [mounted, setMounted] = useState(false);
   const [form, setForm] = useState({ email: "", phone: "", firstName: "", lastName: "", address: "", city: "", state: "Lagos", notes: "" });
   const [busy, setBusy] = useState(false);
@@ -43,12 +43,15 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
       setError(data?.error ?? "We couldn't place your order. Please check your connection and try again.");
       return;
     }
+    // Demo mode: keep the order in this browser tab only, so the confirmation page can show it.
+    try {
+      sessionStorage.setItem(`sba-order:${data.ref}`, JSON.stringify(data.order));
+    } catch {}
     if (data.paymentUrl) {
       window.location.href = data.paymentUrl; // Paystack hosted checkout
       return;
     }
-    clear();
-    router.push(`/order/${data.ref}`);
+    router.push(`/order/${data.ref}`); // the bag is emptied on the confirmation page
   }
 
   if (!mounted) return <div className="container-x min-h-[60vh] py-20" />;
@@ -65,16 +68,16 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
   return (
     <div className="container-x py-12 lg:py-16">
       <h1 className="display text-[clamp(2.8rem,6vw,5rem)]">Checkout</h1>
-      <form onSubmit={submit} className="mt-10 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
+      <form onSubmit={submit} className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
         <div className="space-y-12">
           <Section n="1" title="Contact">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Email" required><input className="field" type="email" autoComplete="email" required value={form.email} onChange={set("email")} /></Field>
               <Field label="Phone" required><input className="field" type="tel" autoComplete="tel" required value={form.phone} onChange={set("phone")} placeholder="080…" /></Field>
             </div>
           </Section>
           <Section n="2" title="Delivery">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="First name" required><input className="field" autoComplete="given-name" required value={form.firstName} onChange={set("firstName")} /></Field>
               <Field label="Last name" required><input className="field" autoComplete="family-name" required value={form.lastName} onChange={set("lastName")} /></Field>
               <Field label="Address" required className="sm:col-span-2"><input className="field" autoComplete="street-address" required value={form.address} onChange={set("address")} /></Field>
@@ -86,7 +89,7 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
               </Field>
               <Field label="Delivery notes (optional)" className="sm:col-span-2"><textarea className="field h-24 py-3" value={form.notes} onChange={set("notes")} placeholder="Landmark, gate code, best time to call…" /></Field>
             </div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {(["lagos", "outside"] as const).map((z) => (
                 <div key={z} className={cn("border p-4 text-[13px] transition-colors", zone === z ? "border-espresso bg-cream" : "border-espresso/10 text-clay")}>
                   <p className="font-medium text-espresso">{brand.shipping[z].label}</p>
@@ -135,7 +138,12 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
               <div className="flex justify-between"><dt className="text-clay">Delivery · {brand.shipping[zone].label}</dt><dd>{shipping ? naira(shipping) : "Free"}</dd></div>
               <div className="flex justify-between border-t border-espresso/10 pt-3 text-[17px] text-espresso"><dt>Total</dt><dd className="font-medium">{naira(total)}</dd></div>
             </dl>
-            {error && <p role="alert" className="mt-4 text-[13px] text-[#e7957f]">{error}</p>}
+            {error && (
+              <div role="alert" className="mt-5 flex gap-3 border border-[#e7957f]/40 bg-[#e7957f]/[0.07] p-4 text-[13px] leading-relaxed text-ink">
+                <AlertCircle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#e7957f]" />
+                <p>{error}</p>
+              </div>
+            )}
             <button disabled={busy} className="btn-primary mt-6 w-full">
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Lock size={14} />}
               {paymentsEnabled ? `Pay ${naira(total)}` : "Place order"}

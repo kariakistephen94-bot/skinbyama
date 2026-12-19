@@ -167,19 +167,19 @@ export function Hero() {
             {/* 01 — Brand */}
             <div className="absolute inset-x-5 bottom-[9svh] sm:inset-x-8 md:bottom-auto md:left-12 md:right-auto md:top-1/2 md:max-w-[620px] md:-translate-y-[42%]">
               <div data-chapter>
-              <p data-intro className="eyebrow !text-sand">Body care · Fragrance · Lagos</p>
+              <p data-intro className="eyebrow !text-sand">Body care &amp; fragrance · Lagos</p>
               <h1 className="display mt-5 text-[clamp(2.9rem,9.5vw,9rem)] !leading-[0.9] !text-espresso">
-                <span className="sr-only">Skin, softly elevated.</span>
+                <span className="sr-only">Skin, in good hands.</span>
                 <Chars text="Skin," />
-                <Chars text="softly" className="italic text-sand" />
-                <Chars text="elevated." />
+                <Chars text="in good" className="italic text-sand" />
+                <Chars text="hands." />
               </h1>
               <p data-intro className="mt-5 max-w-[400px] text-[14px] md:mt-7 leading-relaxed text-espresso/70 md:text-[16px]">
-                Lotions, creams, soaps and signature scent — composed to turn everyday care into a ritual.
+                Body care and fragrance from Lagos. Lotions, creams, bars and scent for the minutes you keep for yourself.
               </p>
               <div data-intro className="pointer-events-auto mt-7 flex flex-wrap gap-3 md:mt-9">
                 <Link href="/shop" className="btn-light group">
-                  Explore the collection <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1" />
+                  Shop the collection <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1" />
                 </Link>
                 <Link href="/shop?tag=bestseller" className="btn hidden border border-espresso/30 sm:inline-flex text-espresso hover:border-espresso hover:bg-espresso hover:text-night">
                   Bestsellers
@@ -191,7 +191,7 @@ export function Hero() {
             {/* 02 — Signature */}
             <div className="absolute inset-x-5 bottom-[9svh] sm:inset-x-8 md:bottom-auto md:left-auto md:right-12 md:top-1/2 md:max-w-[460px] md:-translate-y-1/2">
               <div data-chapter className="invisible opacity-0">
-              <p className="eyebrow !text-sand">02 — The signature</p>
+              <p className="eyebrow !text-sand">02 — The house scent</p>
               <h2 className="display mt-5 text-[clamp(2.6rem,7vw,6.4rem)] !leading-[0.92] !text-espresso">
                 Ama <em className="text-sand">Eau de Parfum</em>
               </h2>
@@ -201,7 +201,7 @@ export function Hero() {
                   <Plus size={14} /> Add to bag — {naira(signature.variants[0].price)}
                 </button>
                 <Link href={`/product/${signature.slug}`} className="link-underline text-[12px] tracking-[0.2em] text-espresso uppercase">
-                  Discover the scent
+                  Meet the scent
                 </Link>
               </div>
               <p className="mt-6 text-[11px] tracking-[0.22em] text-espresso/45 uppercase">50ml · 100ml</p>
@@ -213,7 +213,7 @@ export function Hero() {
               <div data-chapter className="invisible opacity-0">
               <p className="eyebrow !text-sand">03 — The collection</p>
               <h2 className="display mx-auto mt-4 max-w-4xl text-[clamp(2.3rem,6.5vw,6rem)] !leading-[0.95] !text-espresso">
-                Seven rituals. <em className="text-sand">One philosophy.</em>
+                From basin <em className="text-sand">to pulse point.</em>
               </h2>
               <div className="pointer-events-auto mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2">
                 {categories.map((c) => (

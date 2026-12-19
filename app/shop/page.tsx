@@ -4,7 +4,7 @@ import { ShopView } from "@/components/shop/ShopView";
 
 export const metadata: Metadata = {
   title: "Shop all",
-  description: "Shop the full Skin by Ama collection — lotions, body creams, soaps, supplements, perfumes, deodorants and body mists.",
+  description: "Shop the full Skin by Ama collection: lotions, body creams, soaps, supplements, perfumes, deodorants and body mists, with delivery across Nigeria.",
 };
 
 export default function ShopPage() {

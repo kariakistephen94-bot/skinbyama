@@ -32,27 +32,27 @@ export function Bestsellers() {
 }
 
 const ritual = [
-  { step: "01", verb: "Cleanse", slug: "black-clay-cleansing-bar", copy: "Begin with a creamy lather. A slow moment under warm water sets the tone for everything after." },
-  { step: "02", verb: "Nourish", slug: "golden-hour-body-lotion", copy: "Smooth on lotion or cream while skin is still a little damp, from shoulders to ankles." },
-  { step: "03", verb: "Scent", slug: "ama-eau-de-parfum", copy: "Finish at the pulse points. Layered over a matching lotion, fragrance feels richer and closer to skin." },
+  { step: "01", verb: "Cleanse", slug: "black-clay-cleansing-bar", copy: "Work the bar into a lather under warm water. Take your time. This part of the day is yours." },
+  { step: "02", verb: "Smooth", slug: "golden-hour-body-lotion", copy: "Smooth lotion or cream over skin that is still a little damp, from shoulders to ankles." },
+  { step: "03", verb: "Scent", slug: "ama-eau-de-parfum", copy: "Finish at the pulse points: wrists, throat, the inside of the elbow. Over a matching lotion, the two read as one." },
 ];
 
 export function Ritual() {
   return (
     <section className="bg-night py-24 text-espresso lg:py-36">
       <Reveal className="container-x">
-        <div className="mb-16 grid gap-6 lg:grid-cols-2 lg:items-end">
+        <div className="mb-16 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-end">
           <div>
             <p data-reveal className="eyebrow !text-sand">The ritual</p>
             <h2 data-reveal className="display mt-4 text-[clamp(2.6rem,5.5vw,5rem)] !text-espresso">
-              Three steps. <em className="text-sand">Ten minutes.</em> Every day.
+              Wash. Smooth. <em className="text-sand">Scent.</em> In that order.
             </h2>
           </div>
           <p data-reveal className="max-w-md text-[15px] leading-relaxed text-espresso/70 lg:justify-self-end">
-            Our products are designed to be layered. Follow the ritual, or simply start with the step you love most.
+            Everything here is made to layer. Follow all three, or start with the one you would miss most.
           </p>
         </div>
-        <ol className="grid gap-px bg-gold/15 md:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-px bg-gold/15 md:grid-cols-3">
           {ritual.map((r) => {
             const p = getProduct(r.slug)!;
             return (
@@ -88,7 +88,7 @@ export function SignatureScent() {
   const add = useCart((s) => s.add);
   return (
     <section className="container-x py-24 lg:py-36">
-      <Reveal className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+      <Reveal className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         <div data-reveal className="relative aspect-[4/5] overflow-hidden bg-[radial-gradient(110%_90%_at_50%_35%,#4f3019_0%,#1d1108_80%)] sm:aspect-[5/5]">
           <div className="absolute left-1/2 top-[10%] h-[80%] w-[70%] -translate-x-1/2 rounded-t-full border border-gold/25 bg-espresso/[0.03]" />
           <div className="absolute inset-[8%]">
@@ -129,7 +129,7 @@ export function NewArrivals() {
     <Reveal as="section" className="py-24 lg:py-32">
       <div className="container-x">
         <SectionHeading
-          eyebrow="Just in"
+          eyebrow="Just arrived"
           title={<>New arrivals</>}
           action={
             <div className="flex gap-2">
@@ -151,9 +151,9 @@ export function NewArrivals() {
         ))}
         <Link href="/shop?sort=newest" className="grid w-[50vw] shrink-0 snap-start place-items-center bg-linen sm:w-[30vw] lg:w-[18vw]">
           <span className="display text-center text-[32px]">
-            View all
+            See everything
             <br />
-            <em className="text-cocoa">new in</em>
+            <em className="text-cocoa">that&apos;s new</em>
           </span>
         </Link>
       </div>
@@ -167,8 +167,8 @@ export function Bundles() {
   return (
     <Reveal as="section" className="container-x scroll-mt-24 py-24 lg:py-32" stagger={0.1}>
       <div id="bundles" className="scroll-mt-28" />
-      <SectionHeading eyebrow="Ritual sets" title={<>Better <em className="text-cocoa">together</em></>} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <SectionHeading eyebrow="Sets" title={<>Made to be <em className="text-cocoa">worn together</em></>} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {sets.map((b) => {
           const saving = b.compareAt - b.price;
           return (
@@ -225,7 +225,7 @@ export function StoryTeaser() {
         ))}
         <path d="M100 20 C 110 120 90 200 100 300" stroke="#c39a5b" strokeWidth="2" fill="none" />
       </svg>
-      <Reveal className="container-x relative grid gap-12 lg:grid-cols-[1fr_1.2fr]">
+      <Reveal className="container-x relative grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div />
         <div>
           <p data-reveal className="eyebrow">Our story</p>
@@ -233,8 +233,8 @@ export function StoryTeaser() {
             Care, made <em className="text-cocoa">personal.</em>
           </h2>
           <p data-reveal className="mt-8 max-w-xl text-[17px] leading-[1.8] text-ink/75">
-            Skin by Ama began with a simple belief: looking after your skin should feel like a pleasure, not a chore. Every product is chosen and presented to make the
-            everyday ritual feel a little more special — from a bar of soap to a signature scent.
+            Skin by Ama carries a real name, and that changes how we work. Everything in the collection is something Ama would reach for herself, chosen to make
+            ordinary care feel like the best part of the day. No miracles, no noise. Just good things, used often.
           </p>
           <Link data-reveal href="/about" className="btn-ghost mt-10">Read our story <ArrowRight size={14} /></Link>
         </div>
@@ -247,8 +247,8 @@ export function TrustStrip() {
   const items = [
     { icon: Truck, title: "Lagos delivery", copy: brand.shipping.lagos.eta },
     { icon: MapPin, title: "Nationwide", copy: `Outside Lagos · ${brand.shipping.outside.eta}` },
-    { icon: ShieldCheck, title: "Secure checkout", copy: "Card, transfer & USSD via Paystack" },
-    { icon: MessageCircle, title: "Real support", copy: "Questions? We reply personally" },
+    { icon: ShieldCheck, title: "Pay securely", copy: "Card, transfer or USSD via Paystack" },
+    { icon: MessageCircle, title: "Ask us anything", copy: "A person reads every message" },
   ];
   return (
     <section className="border-y border-espresso/10">

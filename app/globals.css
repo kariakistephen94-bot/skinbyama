@@ -33,6 +33,17 @@
   color-scheme: dark;
 }
 
+html,
+body {
+  /* Safety net: nothing may widen the page sideways on phones. `clip` (unlike `hidden`)
+     keeps position: sticky working. */
+  overflow-x: clip;
+}
+
+select.field {
+  text-overflow: ellipsis;
+}
+
 html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -79,7 +90,7 @@ body {
   &:hover, &:focus-visible { background-size: 100% 1px; }
 }
 @utility field {
-  @apply h-12 w-full border border-espresso/15 bg-night/50 px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-clay/70 focus:border-sand [&>option]:bg-cream;
+  @apply h-12 w-full min-w-0 max-w-full border border-espresso/15 bg-night/50 px-4 text-[16px] sm:text-[15px] text-ink outline-none transition-colors placeholder:text-clay/70 focus:border-sand [&>option]:bg-cream;
 }
 
 /* Focus visible for keyboard users */

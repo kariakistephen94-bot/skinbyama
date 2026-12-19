@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { createOrder, updateOrder, type Zone } from "@/lib/orders";
+import { createOrder, OrderError, type Zone } from "@/lib/orders";
+import { brand } from "@/lib/catalog";
 import { initializeTransaction, paystackEnabled } from "@/lib/paystack";
 import { isEmail, str } from "@/lib/validate";
 import type { CartLine } from "@/lib/types";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!body) return NextResponse.json({ error: "We couldn't read that request. Please refresh the page and try again." }, { status: 400 });
 
   const lines: CartLine[] = Array.isArray(body.lines)
     ? body.lines
@@ -40,11 +41,15 @@ export async function POST(req: Request) {
         callbackUrl: `${origin}/order/${order.ref}`,
         metadata: { order_ref: order.ref, phone: customer.phone },
       });
-      await updateOrder(order.ref, { paystack: { reference: tx.reference } });
-      return NextResponse.json({ ref: order.ref, paymentUrl: tx.authorization_url });
+      return NextResponse.json({ ref: order.ref, order: { ...order, paystack: { reference: tx.reference } }, paymentUrl: tx.authorization_url });
     }
-    return NextResponse.json({ ref: order.ref, paymentUrl: null });
+    return NextResponse.json({ ref: order.ref, order, paymentUrl: null });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Could not place order" }, { status: 400 });
+    if (e instanceof OrderError) return NextResponse.json({ error: e.message }, { status: 400 });
+    console.error("[orders] failed to place order:", e);
+    return NextResponse.json(
+      { error: `Something went wrong on our side and your order wasn't placed. Nothing has been charged. Please try again in a moment, or email us at ${brand.email}.` },
+      { status: 500 }
+    );
   }
 }

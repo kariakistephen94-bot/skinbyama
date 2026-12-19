@@ -28,7 +28,7 @@ export function Newsletter() {
   if (state === "done")
     return (
       <p className="mt-8 flex items-center gap-2 text-[14px] text-sand">
-        <Check size={16} /> You&apos;re on the list. Welcome.
+        <Check size={16} /> You&apos;re in. Look out for our first letter.
       </p>
     );
 
@@ -43,7 +43,7 @@ export function Newsletter() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Your email address"
-          className="h-12 flex-1 bg-transparent text-[15px] text-espresso outline-none placeholder:text-espresso/40"
+          className="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-espresso outline-none placeholder:text-espresso/40"
         />
         <button disabled={state === "loading"} aria-label="Subscribe" className="px-2 text-espresso transition-transform hover:translate-x-1">
           <ArrowRight size={18} strokeWidth={1.4} />

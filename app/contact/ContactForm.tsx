@@ -39,7 +39,7 @@ export function ContactForm() {
     );
 
   return (
-    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <label className="block"><span className="mb-1.5 block text-[12px] text-clay">Name *</span><input className="field" required value={form.name} onChange={set("name")} autoComplete="name" /></label>
       <label className="block"><span className="mb-1.5 block text-[12px] text-clay">Email *</span><input className="field" type="email" required value={form.email} onChange={set("email")} autoComplete="email" /></label>
       <label className="block sm:col-span-2"><span className="mb-1.5 block text-[12px] text-clay">Topic</span>

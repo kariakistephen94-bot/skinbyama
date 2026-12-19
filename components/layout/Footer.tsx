@@ -7,11 +7,11 @@ import { Newsletter } from "./Newsletter";
 export function Footer() {
   return (
     <footer className="relative mt-32 border-t border-gold/20 bg-night text-espresso">
-      <div className="container-x grid gap-14 py-20 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+      <div className="container-x grid grid-cols-1 gap-14 py-20 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
-          <p className="display text-[40px] !text-espresso">Join the ritual.</p>
+          <p className="display text-[40px] !text-espresso">Letters from Ama.</p>
           <p className="mt-3 text-[14px] leading-relaxed text-espresso/70">
-            New launches, restocks and the occasional note from Ama. No noise — unsubscribe anytime.
+            New arrivals, restocks and the occasional note from the house. Only when there&apos;s something worth saying. Leave whenever you like.
           </p>
           <Newsletter />
         </div>

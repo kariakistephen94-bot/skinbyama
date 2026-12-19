@@ -39,10 +39,10 @@ export function ProductDetail({ product }: { product: Product }) {
           <span className="text-espresso">{product.name}</span>
         </nav>
 
-        <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
           {/* Gallery */}
           <div className="lg:sticky lg:top-[96px] lg:self-start">
-            <div className="grid gap-3 lg:grid-cols-[84px_1fr]">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[84px_1fr]">
               <div className="order-2 flex gap-3 lg:order-1 lg:flex-col" role="tablist" aria-label="Product images">
                 {angles.map((a, i) => (
                   <button
@@ -128,7 +128,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
       {/* Reviews */}
       <section className="container-x mt-20 border-t border-espresso/10 pt-16" aria-labelledby="reviews">
-        <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_2fr]">
           <div>
             <p className="eyebrow">Reviews</p>
             <h2 id="reviews" className="display mt-4 text-[44px]">What customers say</h2>
@@ -146,7 +146,7 @@ export function ProductDetail({ product }: { product: Product }) {
       {/* Related */}
       <section className="container-x mt-24" aria-labelledby="related">
         <div className="mb-10 flex items-end justify-between">
-          <h2 id="related" className="display text-[clamp(2.2rem,4vw,3.6rem)]">Complete the ritual</h2>
+          <h2 id="related" className="display text-[clamp(2.2rem,4vw,3.6rem)]">Pairs well with</h2>
           <Link href={`/shop/${cat.slug}`} className="link-underline hidden text-[12px] tracking-[0.2em] text-espresso uppercase sm:inline">More {cat.name}</Link>
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">

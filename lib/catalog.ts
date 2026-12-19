@@ -17,54 +17,54 @@ export const categories: Category[] = [
   {
     slug: "lotions",
     name: "Lotions",
-    tagline: "Everyday softness",
+    tagline: "For every day",
     description:
-      "Lightweight lotions made for daily ritual — quick to absorb, comfortable under clothing and easy to reach for, morning and night.",
+      "Light lotions for morning and night. Easy under clothes, easy in the heat, and easy to reach for every day.",
     tone: stage("#4a311c", "#1e120a"),
     form: "pump",
   },
   {
     slug: "body-creams",
     name: "Body Creams",
-    tagline: "Rich, cocooning texture",
+    tagline: "For the evening",
     description:
-      "Dense, velvety creams for when skin wants something richer. A slow, unhurried moment at the end of the day.",
+      "Thicker, slower textures for the end of the day, when there is time to warm a cream between your palms.",
     tone: stage("#47301f", "#1d120b"),
     form: "jar",
   },
   {
     slug: "soaps",
     name: "Soaps",
-    tagline: "The cleansing ritual",
+    tagline: "For the basin",
     description:
-      "Generous bars with a creamy lather, cut and wrapped to feel like a small luxury on the basin.",
+      "Generous bars with a soft lather, wrapped to look as good beside the basin as they feel in the hand.",
     tone: stage("#3d3424", "#1a140c"),
     form: "bar",
   },
   {
     slug: "supplements",
     name: "Supplements",
-    tagline: "Care from within",
+    tagline: "Alongside your routine",
     description:
-      "A considered edit of daily supplements to sit alongside your routine. Always follow the label and speak with a professional if you are unsure.",
+      "A short edit of daily supplements. Read the label, keep to the serving, and speak to a healthcare professional if you are unsure.",
     tone: stage("#363623", "#16150c"),
     form: "tub",
   },
   {
     slug: "perfumes",
     name: "Perfumes",
-    tagline: "A signature that lingers",
+    tagline: "Worn close",
     description:
-      "Eaux de parfum composed to sit close to the skin — warm, polished and unmistakably yours.",
+      "Eaux de parfum made to sit close to the skin. Warm, polished and personal.",
     tone: stage("#523217", "#1f1108"),
     form: "flacon",
   },
   {
     slug: "deodorants",
     name: "Deodorants",
-    tagline: "Fresh, all day",
+    tagline: "For long days",
     description:
-      "Clean, easy-gliding deodorants for long Lagos days, in scents that complement the rest of your ritual.",
+      "Smooth-gliding sticks for long Lagos days, in scents that sit well with the rest of the collection.",
     tone: stage("#3f2f22", "#1a120b"),
     form: "stick",
   },
@@ -73,7 +73,7 @@ export const categories: Category[] = [
     name: "Body Sprays",
     tagline: "A veil of scent",
     description:
-      "Light, refreshing mists to layer over lotion or wear alone — perfect for the handbag and the gym bag.",
+      "Light mists to wear alone or over lotion. Small enough for the handbag, easy to reach for twice a day.",
     tone: stage("#4b2c24", "#1e110d"),
     form: "mist",
   },
@@ -88,9 +88,9 @@ export const products: Product[] = [
     slug: "golden-hour-body-lotion",
     name: "Golden Hour Body Lotion",
     category: "lotions",
-    summary: "A silky daily lotion with a soft, sun-warmed finish.",
+    summary: "The everyday lotion. Silky, light and easy.",
     description:
-      "Golden Hour is our everyday essential — a fluid, silky lotion that melts into skin and leaves a soft, comfortable finish. Designed to be the step you never skip.",
+      "The one we would keep if we could keep only one. Golden Hour is a fluid, silky lotion that spreads easily and leaves skin feeling soft and comfortable. Made for every day, and for the step you never skip.",
     variants: [
       { id: "250", label: "250ml", price: 9500 },
       { id: "500", label: "500ml", price: 16500 },
@@ -107,9 +107,9 @@ export const products: Product[] = [
     slug: "bare-silk-unscented-lotion",
     name: "Bare Silk Unscented Lotion",
     category: "lotions",
-    summary: "Fragrance-free daily lotion for a quiet routine.",
+    summary: "No added scent. Nothing to compete with your perfume.",
     description:
-      "For those who prefer their skincare without scent. Bare Silk keeps things simple: a smooth, everyday lotion with nothing to compete with your fragrance.",
+      "For people who would rather their lotion said nothing at all. Bare Silk is a smooth everyday lotion with no added fragrance, so it sits quietly under whatever you wear.",
     variants: [
       { id: "250", label: "250ml", price: 9000 },
       { id: "500", label: "500ml", price: 15500 },
@@ -123,12 +123,12 @@ export const products: Product[] = [
   }),
   p({
     id: "p-lot-03",
-    slug: "cocoa-veil-glow-lotion",
-    name: "Cocoa Veil Glow Lotion",
+    slug: "cocoa-veil-evening-lotion",
+    name: "Cocoa Veil Evening Lotion",
     category: "lotions",
-    summary: "A warm, cocoa-toned lotion for a luminous look.",
+    summary: "A warm, cocoa-toned lotion for evenings out.",
     description:
-      "Cocoa Veil wraps the skin in a sheer, radiant finish. A lotion for evenings out, bare shoulders and the feeling of being quietly polished.",
+      "A lotion for bare shoulders and evenings out. Cocoa Veil has a warm, cocoa-toned texture and a softly scented finish, for the nights you want to feel quietly polished.",
     variants: [{ id: "300", label: "300ml", price: 12500 }],
     form: "pump",
     color: "#9A6B47",
@@ -144,9 +144,9 @@ export const products: Product[] = [
     slug: "shea-cloud-body-cream",
     name: "Shea Cloud Body Cream",
     category: "body-creams",
-    summary: "A whipped, cloud-soft cream for the end of the day.",
+    summary: "Whipped, airy and soft to the touch.",
     description:
-      "Shea Cloud is pure comfort — an airy, whipped texture that feels indulgent from the first touch. Scoop, warm between palms and press into skin.",
+      "Shea Cloud is all comfort: an airy, whipped cream that feels generous from the first scoop. Warm it between your palms, then press it into skin.",
     variants: [
       { id: "200", label: "200g", price: 11000 },
       { id: "400", label: "400g", price: 19500 },
@@ -163,9 +163,9 @@ export const products: Product[] = [
     slug: "midnight-rich-body-butter",
     name: "Midnight Rich Body Butter",
     category: "body-creams",
-    summary: "Our richest texture — dense, velvety and slow-melting.",
+    summary: "Our richest texture, for the end of the day.",
     description:
-      "When skin asks for more, Midnight answers. A dense, velvety butter that melts slowly with the warmth of your hands — the last ritual before bed.",
+      "When you want something richer, reach for Midnight. A dense, velvety butter that softens with the warmth of your hands. The last thing on before bed.",
     variants: [{ id: "250", label: "250g", price: 14500 }],
     form: "jar",
     color: "#5A3A22",
@@ -179,9 +179,9 @@ export const products: Product[] = [
     slug: "honey-almond-body-cream",
     name: "Honey Almond Body Cream",
     category: "body-creams",
-    summary: "A creamy, softly sweet cream for everyday comfort.",
+    summary: "Creamy, softly sweet and easy to love.",
     description:
-      "A smooth, creamy texture with a softly sweet scent. Honey Almond is comfort in a jar — generous, familiar and easy to love.",
+      "A smooth, creamy texture with a softly sweet scent. Honey Almond is familiar in the best way: generous, warm and easy to reach for.",
     variants: [{ id: "200", label: "200g", price: 11500 }],
     form: "jar",
     color: "#E7C893",
@@ -197,9 +197,9 @@ export const products: Product[] = [
     slug: "black-clay-cleansing-bar",
     name: "Black Clay Cleansing Bar",
     category: "soaps",
-    summary: "A deep, dark bar with a creamy lather.",
+    summary: "A dark, sculptural bar with a creamy lather.",
     description:
-      "An inky, sculptural bar that lathers into a creamy foam. As beautiful on the basin as it is in the hand.",
+      "An inky, weighty bar that works up into a creamy lather. As good to look at beside the basin as it is to hold.",
     variants: [
       { id: "1", label: "Single bar", price: 4500 },
       { id: "3", label: "Set of 3", price: 12000 },
@@ -213,12 +213,12 @@ export const products: Product[] = [
   }),
   p({
     id: "p-sop-02",
-    slug: "oat-milk-gentle-bar",
-    name: "Oat Milk Gentle Bar",
+    slug: "oat-milk-daily-bar",
+    name: "Oat Milk Daily Bar",
     category: "soaps",
-    summary: "A soft, milky bar for a gentle daily cleanse.",
+    summary: "A pale, milky bar for the everyday wash.",
     description:
-      "A pale, softly scented bar that makes the everyday cleanse feel considered. Gentle enough for daily use from head to toe.",
+      "A pale, softly scented bar for the everyday wash, from head to toe. Simple, quiet and good to have at the basin.",
     variants: [
       { id: "1", label: "Single bar", price: 4000 },
       { id: "3", label: "Set of 3", price: 10500 },
@@ -232,12 +232,12 @@ export const products: Product[] = [
   }),
   p({
     id: "p-sop-03",
-    slug: "turmeric-glow-bar",
-    name: "Turmeric Glow Bar",
+    slug: "turmeric-morning-bar",
+    name: "Turmeric Morning Bar",
     category: "soaps",
-    summary: "A sunny, golden bar to brighten the morning routine.",
+    summary: "A golden bar for the morning shower.",
     description:
-      "A golden, warmly scented bar that wakes up the morning shower. Small ritual, big mood.",
+      "A golden, warmly scented bar for the first shower of the day. A small thing that changes the mood of a morning.",
     variants: [{ id: "1", label: "Single bar", price: 4500 }],
     form: "bar",
     color: "#D9A44E",
@@ -250,12 +250,12 @@ export const products: Product[] = [
   // ── Supplements ──────────────────────────────────────
   p({
     id: "p-sup-01",
-    slug: "daily-glow-collagen",
-    name: "Daily Glow Collagen",
+    slug: "daily-collagen-powder",
+    name: "Daily Collagen Powder",
     category: "supplements",
-    summary: "A daily collagen powder to stir into your morning.",
+    summary: "An unflavoured powder for your morning drink.",
     description:
-      "An unflavoured powder designed to blend easily into your morning drink. Please read the full label on pack, follow the recommended serving, and consult a healthcare professional if pregnant, nursing or taking medication.",
+      "An unflavoured powder that stirs into your morning drink. Read the full label before use and keep to the recommended serving. If you are pregnant, nursing or taking medication, speak to a healthcare professional first.",
     variants: [{ id: "30", label: "30 servings", price: 28000 }],
     form: "tub",
     color: "#F1EADF",
@@ -266,12 +266,12 @@ export const products: Product[] = [
   }),
   p({
     id: "p-sup-02",
-    slug: "radiance-gummies",
-    name: "Radiance Gummies",
+    slug: "berry-daily-gummies",
+    name: "Berry Daily Gummies",
     category: "supplements",
     summary: "A chewable daily supplement in a soft berry flavour.",
     description:
-      "An easy, chewable addition to your day. Please read the full label on pack and do not exceed the recommended daily intake. Consult a healthcare professional if you have any questions.",
+      "A chewable daily supplement in a soft berry flavour. Read the full label before use and do not exceed the recommended daily intake. If you have any questions, speak to a healthcare professional.",
     variants: [{ id: "60", label: "60 gummies", price: 18500 }],
     form: "tub",
     color: "#C98E7B",
@@ -287,9 +287,9 @@ export const products: Product[] = [
     slug: "ama-eau-de-parfum",
     name: "Ama Eau de Parfum",
     category: "perfumes",
-    summary: "Our signature scent — warm, polished and close to the skin.",
+    summary: "The house scent. Warm, polished, worn close.",
     description:
-      "The scent of the house. Ama is warm and polished, designed to sit close to the skin and linger long after you leave the room.",
+      "The scent of the house. Ama is warm and polished, made to sit close to the skin: the kind of scent someone notices only when they lean in.",
     variants: [
       { id: "50", label: "50ml", price: 45000 },
       { id: "100", label: "100ml", price: 72000 },
@@ -306,9 +306,9 @@ export const products: Product[] = [
     slug: "noir-velvet-eau-de-parfum",
     name: "Noir Velvet Eau de Parfum",
     category: "perfumes",
-    summary: "A deep, enveloping evening scent.",
+    summary: "A deep, enveloping scent for after dark.",
     description:
-      "Noir Velvet is made for the evening — deep, enveloping and a little mysterious. One spray at the pulse points is all it takes.",
+      "Made for after dark. Noir Velvet is deep, enveloping and a little mysterious. One spray at each pulse point is all it asks.",
     variants: [{ id: "50", label: "50ml", price: 48000 }],
     form: "flacon",
     color: "#4A2E1C",
@@ -324,7 +324,7 @@ export const products: Product[] = [
     category: "perfumes",
     summary: "A soft, airy floral for every day.",
     description:
-      "Light, airy and effortlessly pretty. Petal Light is the scent you reach for without thinking — every day, everywhere.",
+      "Light, airy and easy. Petal Light is the scent you put on without thinking: for work, for weekends, for anywhere.",
     variants: [{ id: "50", label: "50ml", price: 42000 }],
     form: "flacon",
     color: "#EBC9B8",
@@ -340,9 +340,9 @@ export const products: Product[] = [
     slug: "clean-linen-deodorant",
     name: "Clean Linen Deodorant",
     category: "deodorants",
-    summary: "A smooth-gliding stick with a crisp, fresh scent.",
+    summary: "A smooth stick with a crisp, clean scent.",
     description:
-      "Crisp, clean and fresh — like linen drying in the sun. A smooth-gliding stick for long days.",
+      "Crisp and clean, like cotton drying in the sun. A smooth-gliding stick for long days.",
     variants: [{ id: "75", label: "75g", price: 6500 }],
     form: "stick",
     color: "#F2EDE4",
@@ -356,9 +356,9 @@ export const products: Product[] = [
     slug: "warm-amber-deodorant",
     name: "Warm Amber Deodorant",
     category: "deodorants",
-    summary: "A deodorant with a soft, warm, ambery scent.",
+    summary: "A smooth stick with a soft, warm, ambery scent.",
     description:
-      "A soft, warm scent that pairs beautifully with Ama Eau de Parfum. Glides on smoothly and stays comfortable throughout the day.",
+      "A soft, warm, ambery scent that sits well under Ama Eau de Parfum. Glides on smoothly and quietly.",
     variants: [{ id: "75", label: "75g", price: 6500 }],
     form: "stick",
     color: "#B8875A",
@@ -374,9 +374,9 @@ export const products: Product[] = [
     slug: "golden-hour-body-mist",
     name: "Golden Hour Body Mist",
     category: "body-sprays",
-    summary: "The scent of our bestselling lotion, as a light mist.",
+    summary: "Golden Hour, as a light mist.",
     description:
-      "Everything you love about Golden Hour, in a light, refreshing mist. Layer over the lotion or spritz on its own throughout the day.",
+      "Everything you love about Golden Hour, as a light mist. Wear it over the lotion, or on its own whenever the day needs it.",
     variants: [
       { id: "150", label: "150ml", price: 8500 },
       { id: "250", label: "250ml", price: 12500 },
@@ -393,9 +393,9 @@ export const products: Product[] = [
     slug: "sea-salt-body-mist",
     name: "Sea Salt Body Mist",
     category: "body-sprays",
-    summary: "A breezy, refreshing mist for hot days.",
+    summary: "A breezy mist for the hottest part of the day.",
     description:
-      "Breezy and refreshing, like the first step onto the beach. Keep it in your bag for an instant reset.",
+      "Breezy and fresh, like the first step onto the sand. Keep it in your bag for the hottest part of the day.",
     variants: [{ id: "150", label: "150ml", price: 8500 }],
     form: "mist",
     color: "#D7DDD6",
@@ -409,9 +409,9 @@ export const products: Product[] = [
     slug: "velvet-rose-body-mist",
     name: "Velvet Rose Body Mist",
     category: "body-sprays",
-    summary: "A soft, rosy mist with a velvety finish.",
+    summary: "A soft, rosy mist for slow weekends.",
     description:
-      "Soft, rosy and romantic. Velvet Rose is a gentle veil of scent for slow weekends and special evenings.",
+      "Soft, rosy and romantic. Velvet Rose is a light veil of scent for slow weekends and the evenings that matter.",
     variants: [{ id: "150", label: "150ml", price: 9000 }],
     form: "mist",
     color: "#D8A99A",
@@ -427,7 +427,7 @@ export const bundles: Bundle[] = [
     id: "b-01",
     slug: "golden-hour-ritual",
     name: "The Golden Hour Ritual",
-    description: "Lotion, mist and signature scent — our bestselling trio, layered.",
+    description: "Lotion, mist and the house scent. Three layers, one finish.",
     productIds: ["p-lot-01", "p-spr-01", "p-prf-01"],
     price: 58000,
   },
@@ -435,7 +435,7 @@ export const bundles: Bundle[] = [
     id: "b-02",
     slug: "evening-unwind-set",
     name: "The Evening Unwind Set",
-    description: "A cleansing bar and our richest butter for the slowest part of the day.",
+    description: "A black clay bar and our richest butter, for the slow end of the day.",
     productIds: ["p-sop-01", "p-crm-02"],
     price: 17500,
   },
@@ -443,7 +443,7 @@ export const bundles: Bundle[] = [
 
 export const brand = {
   name: "Skin by Ama",
-  tagline: "Skin, softly elevated.",
+  tagline: "Skin, in good hands.",
   email: "hello@skinbyama.com", // placeholder — replace with the real address
   phone: "", // add the brand's real number before launch
   whatsapp: "", // e.g. "2348000000000"

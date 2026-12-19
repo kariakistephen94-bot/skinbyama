@@ -65,7 +65,7 @@ export function ShopView({ category }: { category?: Category }) {
     ? category.description
     : q
       ? `Search results across the full Skin by Ama collection.`
-      : "Lotions, body creams, soaps, supplements, fragrance and more — everything you need for the everyday ritual.";
+      : "Lotions, creams, bars, scent and more. Everything in the house, in one place.";
 
   const Filters = (
     <div className="space-y-10">
@@ -149,7 +149,7 @@ export function ShopView({ category }: { category?: Category }) {
             <select
               value={sort}
               onChange={(e) => update({ sort: e.target.value === "featured" ? null : e.target.value })}
-              className="cursor-pointer bg-transparent text-[13px] tracking-normal text-espresso normal-case outline-none"
+              className="cursor-pointer bg-transparent text-[16px] tracking-normal text-espresso normal-case outline-none sm:text-[13px] [&>option]:bg-cream"
             >
               {sorts.map((s) => (
                 <option key={s.key} value={s.key}>{s.label}</option>
@@ -158,7 +158,7 @@ export function ShopView({ category }: { category?: Category }) {
           </label>
         </div>
 
-        <div className="grid gap-12 pt-10 lg:grid-cols-[220px_1fr]">
+        <div className="grid grid-cols-1 gap-12 pt-10 lg:grid-cols-[220px_1fr]">
           <aside className="hidden lg:block">
             <div className="sticky top-[160px]">{Filters}</div>
           </aside>

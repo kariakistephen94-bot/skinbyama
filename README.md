@@ -18,6 +18,7 @@ On slow connections Node can time out reaching npm/Google Fonts. Prefix commands
 | What | Where |
 | --- | --- |
 | **Product catalogue** (names, prices, sizes, copy) — currently placeholders written for the design build | `lib/catalog.ts` |
+| **Copy that must match the real products**: every texture, scent and sensory line, plus "Everything ordered on this site is packed and sent by us" (FAQ) and "A person reads every message" (home). Voice and claim rules are in `docs/COPY-GUIDE.md` | `lib/catalog.ts`, `app/faq/page.tsx` |
 | Product photography — drop files into `public/products/` and add `images: ["/products/x-front.jpg", "/products/x-detail.jpg", "/products/x-side.jpg"]` to a product. Until then, art-directed illustrated pack shots are shown | `lib/catalog.ts` |
 | Ingredients / how-to-use — **only add text verified against the pack** | `lib/catalog.ts` |
 | Contact email, phone, WhatsApp, Instagram handle | `brand` in `lib/catalog.ts` |
@@ -35,10 +36,13 @@ Copy `.env.example` to `.env.local` and set `PAYSTACK_SECRET_KEY` (use `sk_test_
 
 ## Data
 
-Orders, newsletter sign-ups and contact messages are written to `data/*.json`. That works on a single server;
-for serverless hosting (e.g. Vercel) swap the read/write functions in `lib/orders.ts` and the two API routes
-for a database and an email provider. All product reads go through `lib/commerce.ts`, so moving the
-catalogue to Shopify / Medusa / a CMS means changing that one file.
+**Demo mode: nothing is stored.** Checkout prices and validates the order on the server and shows the
+confirmation, but the order only lives in the shopper's browser tab. The newsletter and contact forms
+check the input and confirm without saving or sending anything. Before taking real orders, connect a
+database in `lib/orders.ts` and an email provider in `app/api/newsletter` and `app/api/contact`.
+
+All product reads go through `lib/commerce.ts`, so moving the catalogue to Shopify / Medusa / a CMS means
+changing that one file.
 
 ## Structure
 

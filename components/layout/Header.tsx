@@ -66,7 +66,7 @@ export function Header() {
                 <span>Lagos delivery · {brand.shipping.lagos.eta}</span>
                 <span>Outside Lagos · {brand.shipping.outside.eta}</span>
                 <span>Free delivery on orders over {naira(brand.freeShippingThreshold)}</span>
-                <span>Secure checkout</span>
+                <span>Shop direct from the house</span>
                 <span>Lagos delivery · {brand.shipping.lagos.eta}</span>
                 <span>Outside Lagos · {brand.shipping.outside.eta}</span>
               </div>
@@ -188,7 +188,7 @@ export function Header() {
                     <Link href="/shop" className="link-underline block w-fit">Shop all</Link>
                     <Link href="/shop?tag=bestseller" className="link-underline block w-fit">Bestsellers</Link>
                     <Link href="/shop?sort=newest" className="link-underline block w-fit">New arrivals</Link>
-                    <Link href="/#bundles" className="link-underline block w-fit">Ritual sets</Link>
+                    <Link href="/#bundles" className="link-underline block w-fit">Sets</Link>
                   </div>
                   <Link href={`/shop/${hovered}`} className="btn-ghost w-fit">
                     Explore {categories.find((c) => c.slug === hovered)?.name} <ArrowRight size={14} />

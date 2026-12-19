@@ -19,9 +19,9 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Skin by Ama — Body care, fragrance & rituals", template: "%s · Skin by Ama" },
+  title: { default: "Skin by Ama — Body care & fragrance from Lagos", template: "%s · Skin by Ama" },
   description:
-    "Lotions, body creams, soaps, supplements, perfumes, deodorants and body mists from Skin by Ama. Delivered across Lagos and Nigeria.",
+    "Lotions, body creams, soaps, perfumes, body mists and more from Skin by Ama, a body care and fragrance house in Lagos. Shop direct, with delivery across Nigeria.",
   openGraph: { type: "website", siteName: "Skin by Ama", images: ["/brand/og.png"] },
   icons: { icon: "/brand/icon.png" },
 };

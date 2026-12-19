@@ -3,13 +3,13 @@ import { PageHero } from "@/components/ui/PageHero";
 import { brand } from "@/lib/catalog";
 import { naira } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Delivery & returns" };
+export const metadata: Metadata = { title: "Delivery & returns", description: "Delivery times and costs across Lagos and Nigeria, and how returns work at Skin by Ama." };
 
 export default function ShippingPage() {
   return (
     <>
       <PageHero eyebrow="Delivery & returns" title={<>From our hands <em className="text-cocoa">to yours.</em></>} />
-      <section className="container-x grid gap-16 py-20 lg:grid-cols-2">
+      <section className="container-x grid grid-cols-1 gap-16 py-20 lg:grid-cols-2">
         <div>
           <h2 className="display text-[40px]">Delivery</h2>
           <table className="mt-8 w-full text-left text-[15px]">

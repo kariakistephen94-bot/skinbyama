@@ -52,12 +52,12 @@ export function CategoryShowcase() {
         <div className="flex w-[82vw] shrink-0 snap-start flex-col justify-end pb-4 sm:w-[46vw] lg:w-[34vw] lg:pb-16 lg:pr-10">
           <p className="eyebrow">The collection</p>
           <h2 id="discover-title" className="display mt-5 text-[clamp(2.8rem,5.5vw,5.4rem)]">
-            Seven rituals,
+            Seven ways
             <br />
-            <em className="text-cocoa">one</em> philosophy.
+            <em className="text-cocoa">to begin.</em>
           </h2>
           <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-ink/70">
-            From the morning cleanse to the last spritz of scent — every category is designed to layer beautifully with the next.
+            Lotions for every day, creams for the evening, bars for the basin and scent for the door. Each one is made to sit well with the next.
           </p>
           <p className="mt-10 hidden text-[11px] tracking-[0.24em] text-clay uppercase lg:block">Keep scrolling →</p>
         </div>

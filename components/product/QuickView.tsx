@@ -34,7 +34,7 @@ export function QuickView() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative grid max-h-[92dvh] w-full max-w-[920px] overflow-y-auto border border-gold/20 bg-cream sm:grid-cols-2"
+            className="relative grid grid-cols-1 max-h-[92dvh] w-full max-w-[920px] overflow-y-auto border border-gold/20 bg-cream sm:grid-cols-2"
           >
             <button onClick={() => setQuickView(null)} aria-label="Close" className="absolute right-3 top-3 z-10 bg-night/70 p-2 backdrop-blur">
               <X size={20} strokeWidth={1.3} />

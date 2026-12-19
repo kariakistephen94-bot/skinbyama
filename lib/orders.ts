@@ -1,15 +1,13 @@
 import "server-only";
-import { promises as fs } from "fs";
-import path from "path";
 import { randomBytes } from "crypto";
 import { brand } from "./catalog";
 import { resolveLines } from "./cart-core";
 import type { CartLine } from "./types";
 
 /**
- * Minimal order store. Persists to data/orders.json so the flow works end-to-end
- * on a single server. For serverless hosting, replace read/write with a database
- * (Postgres, Supabase, etc.) — the shape of Order stays the same.
+ * Demo mode: orders are priced and validated on the server but NOT stored anywhere.
+ * The confirmation page reads the order back from the shopper's own browser tab
+ * (sessionStorage). Connect a database here before taking real orders.
  */
 export type Zone = "lagos" | "outside";
 export interface Customer {
@@ -35,19 +33,8 @@ export interface Order {
   paystack?: { reference: string; channel?: string; paidAt?: string };
 }
 
-const file = path.join(process.cwd(), "data", "orders.json");
-
-async function readAll(): Promise<Order[]> {
-  try {
-    return JSON.parse(await fs.readFile(file, "utf8"));
-  } catch {
-    return [];
-  }
-}
-async function writeAll(orders: Order[]) {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  await fs.writeFile(file, JSON.stringify(orders, null, 2));
-}
+/** An error whose message is safe to show the customer. */
+export class OrderError extends Error {}
 
 export function quote(lines: CartLine[], zone: Zone) {
   const items = resolveLines(lines).filter((i) => i.product.inStock !== false);
@@ -58,7 +45,7 @@ export function quote(lines: CartLine[], zone: Zone) {
 
 export async function createOrder(lines: CartLine[], zone: Zone, customer: Customer) {
   const q = quote(lines, zone);
-  if (!q.items.length) throw new Error("Your bag is empty.");
+  if (!q.items.length) throw new OrderError("Your bag is empty, or the items in it are no longer available.");
   const order: Order = {
     ref: `SBA-${Date.now().toString(36).toUpperCase()}-${randomBytes(2).toString("hex").toUpperCase()}`,
     createdAt: new Date().toISOString(),
@@ -70,21 +57,5 @@ export async function createOrder(lines: CartLine[], zone: Zone, customer: Custo
     shipping: q.shipping,
     total: q.total,
   };
-  const all = await readAll();
-  all.push(order);
-  await writeAll(all);
   return order;
-}
-
-export async function getOrder(ref: string) {
-  return (await readAll()).find((o) => o.ref === ref);
-}
-
-export async function updateOrder(ref: string, patch: Partial<Order>) {
-  const all = await readAll();
-  const i = all.findIndex((o) => o.ref === ref);
-  if (i < 0) return undefined;
-  all[i] = { ...all[i], ...patch };
-  await writeAll(all);
-  return all[i];
 }

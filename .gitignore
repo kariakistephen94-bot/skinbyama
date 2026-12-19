@@ -1,5 +1,16 @@
+# dependencies & builds
 node_modules
 .next
-.env*.local
-data/*.json
+.next-build
+*.tsbuildinfo
 next-env.d.ts
+
+# local data & secrets
+data/
+.env*.local
+.env
+
+# local tooling
+.claude/settings.local.json
+.vercel
+.DS_Store

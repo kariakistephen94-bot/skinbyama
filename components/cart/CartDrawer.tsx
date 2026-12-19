@@ -72,7 +72,7 @@ export function CartDrawer() {
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center py-16 text-center">
                   <p className="display text-[34px]">Your bag is empty</p>
-                  <p className="mt-3 max-w-[260px] text-[14px] text-clay">Start with a bestseller — our most-loved rituals are a good place to begin.</p>
+                  <p className="mt-3 max-w-[260px] text-[14px] text-clay">Not sure where to start? Our bestsellers are the easiest way in.</p>
                   <div className="mt-8 flex flex-col gap-3">
                     <Link href="/shop?tag=bestseller" onClick={() => setOpen(false)} className="btn-primary">Shop bestsellers</Link>
                     <Link href="/shop" onClick={() => setOpen(false)} className="btn-ghost">Browse all</Link>
@@ -130,7 +130,7 @@ export function CartDrawer() {
 
               {items.length > 0 && suggestions.length > 0 && (
                 <div className="border-t border-espresso/10 py-6">
-                  <p className="eyebrow mb-4">Complete the ritual</p>
+                  <p className="eyebrow mb-4">Pairs well with</p>
                   <div className="grid grid-cols-2 gap-3">
                     {suggestions.map((p) => (
                       <div key={p.id} className="bg-linen p-3">
