@@ -1,17 +1,19 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { useUI } from "@/lib/ui";
 
 export function Toaster() {
   const toast = useUI((s) => s.toast);
+  const admin = usePathname()?.startsWith("/admin");
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => useUI.setState({ toast: null }), 3200);
     return () => clearTimeout(t);
   }, [toast]);
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[90] flex justify-center px-4">
+    <div aria-live="polite" className={`pointer-events-none fixed inset-x-0 z-[90] flex justify-center px-4 ${admin ? "bottom-[calc(env(safe-area-inset-bottom)+80px)] lg:bottom-6" : "bottom-6"}`}>
       <AnimatePresence>
         {toast && (
           <motion.div

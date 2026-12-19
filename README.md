@@ -44,6 +44,15 @@ database in `lib/orders.ts` and an email provider in `app/api/newsletter` and `a
 All product reads go through `lib/commerce.ts`, so moving the catalogue to Shopify / Medusa / a CMS means
 changing that one file.
 
+## Admin dashboard (demo)
+
+`/admin` is a store admin for presenting to the client: overview (revenue, orders, average order, new customers, sales by category, payment mix, delivery zones, recent orders, low stock), orders (search, status filters, order detail, status changes), products (stock per variant) and customers (spend, order history).
+
+- **All figures are demo data**, generated from a fixed seed in `lib/admin/demo.ts` from the real catalogue. Customer names are fictional and emails use `example.com`. The UI labels this on every page.
+- Status and stock changes live only in the browser tab and reset on reload. Nothing is stored.
+- There is **no login**: anyone with the link can open it. Add authentication and replace `lib/admin/demo.ts` with real order queries before using it for a live store.
+- The page is excluded from search indexing (`robots: noindex`).
+
 ## Structure
 
 ```

@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { Toaster } from "@/components/ui/Toaster";
 import { QuickView } from "@/components/product/QuickView";
+import { StoreChrome } from "@/components/layout/StoreChrome";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#1a0f07" };
+export const viewport: Viewport = { themeColor: "#1a0f07", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -35,12 +36,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cream focus:px-4 focus:py-2">
           Skip to content
         </a>
-        <Header />
+        <StoreChrome>
+          <Header />
+        </StoreChrome>
         <main id="main">{children}</main>
-        <Footer />
-        <CartDrawer />
-        <SearchOverlay />
-        <QuickView />
+        <StoreChrome>
+          <Footer />
+          <CartDrawer />
+          <SearchOverlay />
+          <QuickView />
+        </StoreChrome>
         <Toaster />
       </body>
     </html>
