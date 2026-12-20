@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutDashboard, ShoppingBag, Package, Users, ExternalLink, FlaskConical, Store, MoreHorizontal, Settings, CreditCard, AlertTriangle, ChevronRight } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Package, Users, ExternalLink, FlaskConical, Store, MoreHorizontal, Settings, CreditCard, AlertTriangle, ChevronRight, PackagePlus } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { cn } from "@/lib/format";
 import { demo, LOW_STOCK } from "@/lib/admin/demo";
@@ -103,6 +103,7 @@ function TabBar() {
               <p className="mb-3 px-2 text-[11px] tracking-[0.2em] text-clay uppercase">More</p>
               <ul className="overflow-hidden rounded-2xl bg-linen">
                 {[
+                  { href: "/admin/products?new=1", label: "Add product", note: "Name, sizes, prices and photo", Icon: PackagePlus },
                   { href: "/admin/orders?status=pending_payment", label: "Awaiting payment", note: `${awaiting} orders`, Icon: CreditCard },
                   { href: "/admin/products?stock=low", label: "Low stock", note: `${lowStock} sizes under ${LOW_STOCK}`, Icon: AlertTriangle },
                   { href: "/admin/settings", label: "Store settings", note: "Delivery, payments, contact", Icon: Settings },
