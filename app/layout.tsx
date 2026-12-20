@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -9,14 +9,23 @@ import { Toaster } from "@/components/ui/Toaster";
 import { QuickView } from "@/components/product/QuickView";
 import { StoreChrome } from "@/components/layout/StoreChrome";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
+// Self-hosted (latin subset, variable weights) so builds never depend on fetching from Google Fonts.
+const cormorant = localFont({
+  src: [
+    { path: "./fonts/cormorant-garamond-normal.woff2", weight: "300 500", style: "normal" },
+    { path: "./fonts/cormorant-garamond-italic.woff2", weight: "300 500", style: "italic" },
+  ],
   variable: "--font-cormorant",
   display: "swap",
+  fallback: ["Georgia", "serif"],
 });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const manrope = localFont({
+  src: "./fonts/manrope.woff2",
+  weight: "200 800",
+  variable: "--font-manrope",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
