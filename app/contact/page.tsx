@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { brand } from "@/lib/catalog";
+import { loadCatalog } from "@/lib/supabase/catalog";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = { title: "Contact", description: "Questions about an order, a scent or which lotion to choose? Write to Skin by Ama and a person will reply." };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  await loadCatalog();
   return (
     <>
       <PageHero eyebrow="Contact" title={<>Talk to <em className="text-cocoa">a person.</em></>} intro="A question about an order, a scent, or which lotion suits your day? Write to us and someone from the house will reply." />

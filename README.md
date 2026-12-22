@@ -34,24 +34,68 @@ Copy `.env.example` to `.env.local` and set `PAYSTACK_SECRET_KEY` (use `sk_test_
 - The customer pays on Paystack's hosted page and returns to `/order/[ref]`, which verifies the payment server-side (amount + currency checked) before marking it paid.
 - With no key set, checkout clearly says online payment isn't enabled, saves the order as `pending_payment`, and tells the customer you'll contact them — nothing is charged.
 
-## Data
+## Backend (Supabase)
 
-**Demo mode: nothing is stored.** Checkout prices and validates the order on the server and shows the
-confirmation, but the order only lives in the shopper's browser tab. The newsletter and contact forms
-check the input and confirm without saving or sending anything. Before taking real orders, connect a
-database in `lib/orders.ts` and an email provider in `app/api/newsletter` and `app/api/contact`.
+The store runs in two modes:
 
-All product reads go through `lib/commerce.ts`, so moving the catalogue to Shopify / Medusa / a CMS means
-changing that one file.
+- **Demo mode** (no Supabase keys): the static catalogue in `lib/catalog.ts`, nothing stored, and an open `/admin` with generated demo data. This is how it worked before Supabase was added.
+- **Live mode** (Supabase keys set): the catalogue, orders, customers, contact messages and newsletter sign-ups live in Postgres, and `/admin` needs a login and shows real data.
 
-## Admin dashboard (demo)
+### What's in the database
 
-`/admin` is a store admin for presenting to the client: overview (revenue, orders, average order, new customers, sales by category, payment mix, delivery zones, recent orders, low stock), orders (search, status filters, order detail, status changes), products (stock per variant) and customers (spend, order history).
+Everything is in one migration, `supabase/migrations/20261221000000_store.sql`:
 
-- **All figures are demo data**, generated from a fixed seed in `lib/admin/demo.ts` from the real catalogue. Customer names are fictional and emails use `example.com`. The UI labels this on every page.
-- Status and stock changes live only in the browser tab and reset on reload. Nothing is stored.
-- There is **no login**: anyone with the link can open it. Add authentication and replace `lib/admin/demo.ts` with real order queries before using it for a live store.
-- The page is excluded from search indexing (`robots: noindex`).
+| Table | Holds | Who can read / write |
+| --- | --- | --- |
+| `categories`, `products`, `variants`, `bundles`, `bundle_items`, `store_settings` | The catalogue, sizes with stock, sets, and editable contact details and delivery fees | Anyone reads (hidden products only for admins); admins write |
+| `customers`, `orders`, `order_lines` | Orders, priced on the server | Storefront server writes (secret key); admins read and manage |
+| `contact_messages`, `newsletter_subscribers` | Contact form and newsletter | Storefront server writes; admins read |
+| `admin_users` | Who can use the dashboard | Managed with `npm run admin:create` |
+
+Row level security is on for every table. Database functions handle the parts that must be atomic:
+`create_order`, `apply_payment` (checks the amount against the saved total; idempotent),
+`set_order_status` and `adjust_stock`. Stock goes down when an order is paid (a set counts as one of each product in it) and back up if it is cancelled or refunded.
+Product photos go to the public `product-images` storage bucket; only admins can upload.
+
+### Set up a hosted project
+
+The app uses the new API keys only for the server: the legacy `service_role` key is not read. (The legacy `anon` key still works as a fallback for the public key, but use the publishable key.)
+
+1. Create a project at supabase.com. Under Project Settings → API Keys, copy the URL, the publishable key (`sb_publishable_…`) and a secret key (`sb_secret_…`) into `.env.local` (see `.env.example`) and into your Vercel environment variables.
+2. Apply the schema: `supabase link --project-ref <ref>` then `supabase db push` (or paste the migration into the SQL editor).
+3. Copy the built-in catalogue into the database: `npm run db:seed`. It only adds what's missing, so it never overwrites dashboard edits. Starting stock is 24 per size: set real counts in the dashboard.
+4. Create your dashboard login: `npm run admin:create -- you@yourdomain.com 'a-long-password'`.
+5. In Supabase → Authentication → Providers, turn off "Allow new users to sign up". Admins are only created with the command above.
+6. With Paystack on, set the webhook URL to `https://<your-site>/api/paystack/webhook` so payments are recorded even if the shopper closes the tab.
+
+### Run it locally
+
+Needs Docker and the Supabase CLI.
+
+```bash
+supabase start        # local Postgres, Auth and Storage (API on http://127.0.0.1:55321)
+supabase status -o env  # copy API_URL, PUBLISHABLE_KEY and SECRET_KEY into .env.local
+npm run db:seed
+npm run admin:create -- admin@example.test 'a-long-password'
+npm run dev
+```
+
+`supabase db reset` rebuilds the local database from the migration (then seed and create the admin again).
+
+### How the shop reads it
+
+All product reads still go through `lib/commerce.ts`. The root layout loads the catalogue from Supabase on the server
+(`lib/supabase/catalog.ts`, cached under the `catalog` tag, re-read at most every 5 minutes) and hands it to
+`<CatalogProvider>`, so client components keep reading products synchronously. Dashboard edits refresh the cache straight away.
+If the database is empty or can't be reached, the shop falls back to the built-in catalogue.
+
+## Admin dashboard
+
+`/admin`: overview (revenue, orders, average order, new customers, sales by category, payment mix, delivery zones, recent orders, low stock), orders (search, filters, detail, status changes), products (add, edit, photos, hide from the shop, delete, stock per size), customers (spend, order history), inbox (contact messages and newsletter sign-ups, CSV export) and settings (contact details, delivery fees, free-delivery threshold).
+
+- **Live mode:** sign in at `/admin/login`. Every change is saved and the shop updates straight away. Signed-out visitors are redirected to the login page (`middleware.ts`).
+- **Demo mode:** generated demo data from `lib/admin/demo.ts`, no login, and changes reset on reload. The UI labels this on every page.
+- The admin pages are excluded from search indexing (`robots: noindex`).
 
 ## Structure
 
@@ -62,7 +106,12 @@ components/three         HeroStage — cinematic R3F hero (refractive glass flac
 components/product       PackShot, ProductCard, QuickView, PurchaseControls, ProductDetail
 components/cart          CartDrawer, Checkout
 components/shop          ShopView (search, filters, sort)
-lib/                     catalog, commerce layer, cart store, orders, Paystack, formatting
+lib/                     catalog, catalogue store, commerce layer, cart store, orders, Paystack, formatting
+lib/supabase             Supabase clients, catalogue loader, row mappers
+lib/admin                dashboard types, live data loader, demo data
+app/admin/actions.ts     dashboard writes (server actions)
+supabase/                local config and the database migration
+scripts/                 db:seed and admin:create
 reference/               the competitor screenshots supplied as reference
 ```
 

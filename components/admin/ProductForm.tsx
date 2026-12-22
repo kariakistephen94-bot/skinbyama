@@ -1,12 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Plus, Trash2, X, AlertCircle, Star } from "lucide-react";
-import { categories, products } from "@/lib/catalog";
+import { useRouter } from "next/navigation";
+import { ImagePlus, Plus, Trash2, X, AlertCircle, Star, Loader2 } from "lucide-react";
+import { getCategories } from "@/lib/commerce";
 import type { CategorySlug, PackForm, Product } from "@/lib/types";
+import type { AdminProduct } from "@/lib/admin/shared";
 import { naira, cn } from "@/lib/format";
 import { useDrafts } from "@/lib/admin/drafts";
 import { useUI } from "@/lib/ui";
 import { PackShot } from "@/components/product/PackShot";
+import { browserSupabase } from "@/lib/supabase/client";
+import { PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/config";
+import { deleteProduct, saveProduct } from "@/app/admin/actions";
+import { useAdminData } from "./AdminData";
 
 const MAX_PHOTOS = 8;
 
@@ -21,7 +27,7 @@ const FORMS: { value: PackForm; label: string }[] = [
   { value: "stick", label: "Stick" },
 ];
 /** Sensible starting pack shape per category. */
-const DEFAULT_FORM: Record<CategorySlug, PackForm> = {
+const DEFAULT_FORM: Partial<Record<CategorySlug, PackForm>> = {
   lotions: "pump",
   "body-creams": "jar",
   soaps: "bar",
@@ -33,6 +39,7 @@ const DEFAULT_FORM: Record<CategorySlug, PackForm> = {
 
 interface SizeRow {
   key: number;
+  id?: string; // existing size: keeps its id so past orders still match
   label: string;
   price: string;
   stock: string;
@@ -59,39 +66,58 @@ function Field({ label, hint, error, children, htmlFor }: { label: string; hint?
   );
 }
 
-export function AddProduct({ onDone }: { onDone: () => void }) {
+export interface ProductFormInitial {
+  product: AdminProduct;
+  stock: Record<string, number>; // by variant id
+}
+
+/** Adds a product, or edits one when `initial` is given. Saves to Supabase in live mode; demo mode keeps it in memory. */
+export function ProductForm({ onDone, initial }: { onDone: () => void; initial?: ProductFormInitial }) {
   const add = useDrafts((s) => s.add);
+  const removeDraft = useDrafts((s) => s.remove);
   const drafts = useDrafts((s) => s.drafts);
   const notify = useUI((s) => s.notify);
+  const router = useRouter();
+  const { mode, stock: stockRows } = useAdminData();
+  const live = mode === "live";
+  const editing = initial?.product;
+  const categories = getCategories();
   const fileRef = useRef<HTMLInputElement>(null);
-  const nextKey = useRef(2);
+  const fileMap = useRef(new Map<string, File>());
+  const nextKey = useRef(100);
 
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState<CategorySlug>("lotions");
-  const [summary, setSummary] = useState("");
-  const [description, setDescription] = useState("");
-  const [sizes, setSizes] = useState<SizeRow[]>([{ key: 1, label: "", price: "", stock: "" }]);
-  const [form, setForm] = useState<PackForm>("pump");
-  const [formTouched, setFormTouched] = useState(false);
-  const [color, setColor] = useState("#e9cfa6");
-  const [accent, setAccent] = useState("#3b2410");
-  const [tags, setTags] = useState<Product["tags"]>(["new"]);
-  const [inStock, setInStock] = useState(true);
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [name, setName] = useState(editing?.name ?? "");
+  const [category, setCategory] = useState<CategorySlug>(editing?.category ?? categories[0]?.slug ?? "lotions");
+  const [summary, setSummary] = useState(editing?.summary ?? "");
+  const [description, setDescription] = useState(editing?.description ?? "");
+  const [sizes, setSizes] = useState<SizeRow[]>(
+    editing
+      ? editing.variants.map((v, i) => ({ key: i + 1, id: v.id, label: v.label, price: String(v.price), stock: String(initial?.stock[v.id] ?? 0) }))
+      : [{ key: 1, label: "", price: "", stock: "" }]
+  );
+  const [form, setForm] = useState<PackForm>(editing?.form ?? "pump");
+  const [formTouched, setFormTouched] = useState(Boolean(editing));
+  const [color, setColor] = useState(editing?.color ?? "#e9cfa6");
+  const [accent, setAccent] = useState(editing?.accent ?? "#3b2410");
+  const [tags, setTags] = useState<Product["tags"]>(editing?.tags ?? ["new"]);
+  const [inStock, setInStock] = useState(editing?.inStock ?? true);
+  const [published, setPublished] = useState(editing?.published ?? true);
+  const [saving, setSaving] = useState(false);
+  const [photos, setPhotos] = useState<string[]>(editing?.images ?? []);
   const [dragging, setDragging] = useState(false);
   const submitted = useRef(false);
   const photosRef = useRef<string[]>([]);
   photosRef.current = photos;
   // Free the in-memory previews if the form is closed without adding the product.
   useEffect(() => () => {
-    if (!submitted.current) photosRef.current.forEach((u) => URL.revokeObjectURL(u));
-  }, []);
+    if (!submitted.current || live) photosRef.current.forEach((u) => u.startsWith("blob:") && URL.revokeObjectURL(u));
+  }, [live]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tried, setTried] = useState(false);
 
   // Follow the category's usual pack shape until the user picks one themselves.
   useEffect(() => {
-    if (!formTouched) setForm(DEFAULT_FORM[category]);
+    if (!formTouched) setForm(DEFAULT_FORM[category] ?? "jar");
   }, [category, formTouched]);
 
   const validate = () => {
@@ -99,7 +125,7 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
     const slug = slugify(name);
     if (!name.trim()) e.name = "Give the product a name.";
     else if (!slug) e.name = "Use letters or numbers in the name.";
-    else if ([...products, ...drafts.map((d) => d.product)].some((p) => p.slug === slug)) e.name = "A product with this name already exists.";
+    else if (!editing && [...stockRows.map((r) => r.product), ...drafts.map((d) => d.product)].some((p) => p.slug === slug)) e.name = "A product with this name already exists.";
     if (!summary.trim()) e.summary = "Add a one-line summary for the product card.";
     sizes.forEach((s, i) => {
       if (!s.label.trim()) e[`size-${i}`] = "Add a size, such as 250ml.";
@@ -122,7 +148,15 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
     const ok = files.filter((f) => f.type.startsWith("image/") && f.size <= 8 * 1024 * 1024);
     const accepted = ok.slice(0, Math.max(0, room));
     const skipped = files.length - accepted.length;
-    if (accepted.length) setPhotos((ps) => [...ps, ...accepted.map((f) => URL.createObjectURL(f))]);
+    if (accepted.length)
+      setPhotos((ps) => [
+        ...ps,
+        ...accepted.map((f) => {
+          const u = URL.createObjectURL(f);
+          fileMap.current.set(u, f);
+          return u;
+        }),
+      ]);
     setErrors(({ photo: _p, ...rest }) =>
       skipped
         ? {
@@ -137,15 +171,53 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
     if (fileRef.current) fileRef.current.value = "";
   };
   const removePhoto = (u: string) => {
-    URL.revokeObjectURL(u);
+    if (u.startsWith("blob:")) URL.revokeObjectURL(u);
+    fileMap.current.delete(u);
     setPhotos((ps) => ps.filter((x) => x !== u));
     setErrors(({ photo: _p, ...rest }) => rest);
   };
   const makeCover = (u: string) => setPhotos((ps) => [u, ...ps.filter((x) => x !== u)]);
 
 
-  const submit = (ev: React.FormEvent) => {
+  /** Upload photos picked on this device to Supabase Storage; keep the ones already saved. */
+  const uploadPhotos = async (slug: string) => {
+    const out: string[] = [];
+    for (const u of photos) {
+      const file = fileMap.current.get(u);
+      if (!file) {
+        out.push(u);
+        continue;
+      }
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${slug || "product"}/${crypto.randomUUID()}.${ext}`;
+      const bucket = browserSupabase().storage.from(PRODUCT_IMAGES_BUCKET);
+      const { error } = await bucket.upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+      if (error) throw new Error(`Photo upload failed: ${error.message}`);
+      out.push(bucket.getPublicUrl(path).data.publicUrl);
+    }
+    return out;
+  };
+
+  const remove = async () => {
+    if (!editing) return;
+    if (!window.confirm(`Delete ${editing.name}? It is removed from the shop and the dashboard. Past orders keep their details. This can't be undone.`)) return;
+    if (!live) {
+      removeDraft(editing.id);
+      notify(`${editing.name} removed (demo)`);
+      return onDone();
+    }
+    setSaving(true);
+    const res = await deleteProduct(editing.id);
+    setSaving(false);
+    if (!res.ok) return notify(`Couldn't delete: ${res.error}`);
+    notify(`${editing.name} deleted`);
+    router.refresh();
+    onDone();
+  };
+
+  const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
+    if (saving) return;
     setTried(true);
     const e = validate();
     setErrors(e);
@@ -153,10 +225,42 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-add-product] [aria-invalid=true]")?.focus());
       return;
     }
-    const slug = slugify(name);
-    const variants = sizes.map((s, i) => ({ id: `${slugify(s.label) || "size"}-${i}`, label: s.label.trim(), price: Math.round(Number(s.price)) }));
-    const product: Product = {
-      id: `draft-${slug}`,
+    const slug = editing?.slug ?? slugify(name);
+    if (live) {
+      setSaving(true);
+      try {
+        const images = await uploadPhotos(slug);
+        const res = await saveProduct({
+          id: editing?.id,
+          name,
+          category,
+          summary,
+          description,
+          form,
+          color,
+          accent,
+          tags,
+          inStock,
+          published,
+          images,
+          sizes: sizes.map((s) => ({ id: s.id, label: s.label, price: Number(s.price), stock: Number(s.stock) || 0 })),
+        });
+        if (!res.ok) throw new Error(res.error);
+        submitted.current = true;
+        notify(editing ? `${name.trim()} saved` : `${name.trim()} added${published ? " to the shop" : " (hidden from the shop)"}`);
+        router.refresh();
+        onDone();
+      } catch (e) {
+        setErrors((x) => ({ ...x, save: e instanceof Error ? e.message : String(e) }));
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+    const variants = sizes.map((s, i) => ({ id: s.id ?? `${slugify(s.label) || "size"}-${i}`, label: s.label.trim(), price: Math.round(Number(s.price)) }));
+    const product: AdminProduct = {
+      id: editing?.id ?? `draft-${slug}`,
+      published,
       slug,
       name: name.trim(),
       category,
@@ -169,11 +273,11 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
       images: photos.length ? photos : undefined,
       tags,
       inStock,
-      createdAt: new Date().toISOString().slice(0, 10),
+      createdAt: editing?.createdAt ?? new Date().toISOString().slice(0, 10),
     };
     submitted.current = true;
     add({ product, stock: Object.fromEntries(variants.map((v, i) => [v.id, inStock ? Math.max(0, Math.round(Number(sizes[i].stock) || 0)) : 0])) });
-    notify(`${product.name} added (demo, not saved)`);
+    notify(`${product.name} ${editing ? "updated" : "added"} (demo, not saved)`);
     onDone();
   };
 
@@ -182,10 +286,12 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate data-add-product className="space-y-7 text-[14px]">
-      <div className="flex gap-3 border border-gold/25 bg-gold/[0.06] p-3 text-[12px] leading-relaxed text-ink/80">
-        <AlertCircle size={15} className="mt-0.5 shrink-0 text-sand" />
-        <p>This is a demo. The product appears in this dashboard until the page reloads. It is not saved and does not appear in the shop.</p>
-      </div>
+      {!live && (
+        <div className="flex gap-3 border border-gold/25 bg-gold/[0.06] p-3 text-[12px] leading-relaxed text-ink/80">
+          <AlertCircle size={15} className="mt-0.5 shrink-0 text-sand" />
+          <p>This is a demo. Changes show in this dashboard until the page reloads. They are not saved and do not appear in the shop.</p>
+        </div>
+      )}
 
       {/* Preview + photo */}
       <section className="grid grid-cols-[112px_minmax(0,1fr)] gap-4">
@@ -267,14 +373,14 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
         {errors.photo ? (
           <p className="mt-2 text-[12px] text-[#e7957f]" role="alert">{errors.photo}</p>
         ) : (
-          <p className="mt-2 text-[11px] text-clay">Optional. Pick several at once{" "}<span className="hidden sm:inline">or drag them here</span>. Up to {MAX_PHOTOS}, each under 8MB. Shown on this device only.</p>
+          <p className="mt-2 text-[11px] text-clay">Optional. Pick several at once{" "}<span className="hidden sm:inline">or drag them here</span>. Up to {MAX_PHOTOS}, each under 8MB.{live ? " Uploaded when you save." : " Shown on this device only."}</p>
         )}
       </section>
 
       {/* Basics */}
       <section className="space-y-4">
         <h3 className="eyebrow">Details</h3>
-        <Field label="Product name" htmlFor="ap-name" error={errors.name} hint={name ? `Shop link once published: /product/${slugify(name)}` : undefined}>
+        <Field label="Product name" htmlFor="ap-name" error={errors.name} hint={editing ? `Shop link: /product/${editing.slug}` : name ? `Shop link once published: /product/${slugify(name)}` : undefined}>
           <input id="ap-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-invalid={Boolean(errors.name)} className="field h-11" placeholder="e.g. Shea Cloud Body Cream" />
         </Field>
         <Field label="Category" htmlFor="ap-cat">
@@ -410,6 +516,21 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
         </div>
         <label className="flex items-center justify-between gap-4 border border-espresso/15 px-4 py-3">
           <span>
+            <span className="block text-ink">Show in the shop</span>
+            <span className="text-[12px] text-clay">Off keeps it here in the dashboard only</span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={published}
+            onClick={() => setPublished((v) => !v)}
+            className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", published ? "bg-sand" : "bg-espresso/20")}
+          >
+            <span className={cn("absolute top-1 h-5 w-5 rounded-full bg-night transition-[left]", published ? "left-6" : "left-1")} />
+          </button>
+        </label>
+        <label className="flex items-center justify-between gap-4 border border-espresso/15 px-4 py-3">
+          <span>
             <span className="block text-ink">Available to buy</span>
             <span className="text-[12px] text-clay">Off shows it as out of stock</span>
           </span>
@@ -425,9 +546,19 @@ export function AddProduct({ onDone }: { onDone: () => void }) {
         </label>
       </section>
 
+      {editing && (live || drafts.some((d) => d.product.id === editing.id)) && (
+        <button type="button" onClick={remove} disabled={saving} className="inline-flex items-center gap-1.5 text-[12px] text-[#e7957f] hover:underline disabled:opacity-40">
+          <Trash2 size={13} /> Delete product
+        </button>
+      )}
+      {errors.save && <p role="alert" className="text-[13px] text-[#e7957f]">{errors.save}</p>}
+
       <div className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+24px))] -mx-5 -mb-[calc(env(safe-area-inset-bottom)+24px)] flex gap-3 border-t border-espresso/10 bg-cream px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+16px)] sm:-mx-6 sm:px-6">
         <button type="button" onClick={onDone} className="btn-ghost h-12 flex-1 text-[12px]">Cancel</button>
-        <button type="submit" className="btn-primary h-12 flex-[2] text-[12px]">Add product</button>
+        <button type="submit" disabled={saving} className="btn-primary h-12 flex-[2] gap-2 text-[12px]">
+          {saving && <Loader2 size={15} className="animate-spin" />}
+          {editing ? "Save changes" : "Add product"}
+        </button>
       </div>
     </form>
   );

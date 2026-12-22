@@ -3,10 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutDashboard, ShoppingBag, Package, Users, ExternalLink, FlaskConical, Store, MoreHorizontal, Settings, CreditCard, AlertTriangle, ChevronRight, PackagePlus } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Package, Users, ExternalLink, FlaskConical, Store, MoreHorizontal, Settings, CreditCard, AlertTriangle, ChevronRight, PackagePlus, Inbox } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { cn } from "@/lib/format";
-import { demo, LOW_STOCK } from "@/lib/admin/demo";
+import { LOW_STOCK } from "@/lib/admin/shared";
+import { useAdminData } from "./AdminData";
+import { SignOutButton } from "./SignOutButton";
 
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -14,10 +16,15 @@ const nav = [
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/customers", label: "Customers", icon: Users },
 ];
-const sidebarExtra = [{ href: "/admin/settings", label: "Settings", icon: Settings }];
+const sidebarExtra = [
+  { href: "/admin/inbox", label: "Inbox", icon: Inbox },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
+];
 
 function NavLinks() {
   const pathname = usePathname();
+  const { messages } = useAdminData();
+  const unread = messages.filter((m) => !m.handled).length;
   return (
     <ul className="space-y-1">
       {[...nav, ...sidebarExtra].map(({ href, label, icon: Icon }) => {
@@ -34,6 +41,9 @@ function NavLinks() {
             >
               <Icon size={17} strokeWidth={1.5} />
               {label}
+              {href === "/admin/inbox" && unread > 0 && (
+                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-sand px-1.5 text-[10.5px] font-semibold text-night tabular-nums">{unread}</span>
+              )}
             </Link>
           </li>
         );
@@ -53,14 +63,27 @@ function DemoNote() {
   );
 }
 
-const toShip = demo.orders.filter((o) => o.status === "processing" || o.status === "pending_payment").length;
-
-const awaiting = demo.orders.filter((o) => o.status === "pending_payment").length;
-const lowStock = demo.stock.filter((r) => r.stock < LOW_STOCK).length;
+function LiveNote() {
+  const { user } = useAdminData();
+  return (
+    <div className="space-y-2 border border-espresso/10 p-3 text-[12px] leading-relaxed text-ink/80">
+      <p className="flex items-center gap-2 font-medium text-espresso">
+        <span className="h-2 w-2 rounded-full bg-[#0aac23]" aria-hidden /> Live store
+      </p>
+      {user && <p className="truncate text-clay">{user.email}</p>}
+      <SignOutButton className="inline-flex items-center gap-1.5 text-clay transition-colors hover:text-espresso" />
+    </div>
+  );
+}
 
 /** App-style bottom tab bar for phones and tablets, with a "More" sheet. */
 function TabBar() {
   const pathname = usePathname();
+  const { orders, stock, messages, mode } = useAdminData();
+  const toShip = orders.filter((o) => o.status === "processing" || o.status === "pending_payment").length;
+  const awaiting = orders.filter((o) => o.status === "pending_payment").length;
+  const lowStock = stock.filter((r) => r.stock < LOW_STOCK).length;
+  const unread = messages.filter((m) => !m.handled).length;
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [pathname]);
   useEffect(() => {
@@ -73,7 +96,7 @@ function TabBar() {
       document.body.style.overflow = "";
     };
   }, [more]);
-  const moreActive = more || pathname.startsWith("/admin/settings");
+  const moreActive = more || pathname.startsWith("/admin/settings") || pathname.startsWith("/admin/inbox");
 
   const tabClass = (active: boolean) =>
     cn(
@@ -106,6 +129,7 @@ function TabBar() {
                   { href: "/admin/products?new=1", label: "Add product", note: "Name, sizes, prices and photo", Icon: PackagePlus },
                   { href: "/admin/orders?status=pending_payment", label: "Awaiting payment", note: `${awaiting} orders`, Icon: CreditCard },
                   { href: "/admin/products?stock=low", label: "Low stock", note: `${lowStock} sizes under ${LOW_STOCK}`, Icon: AlertTriangle },
+                  { href: "/admin/inbox", label: "Inbox", note: unread ? `${unread} new ${unread === 1 ? "message" : "messages"}` : "Messages and sign-ups", Icon: Inbox },
                   { href: "/admin/settings", label: "Store settings", note: "Delivery, payments, contact", Icon: Settings },
                   { href: "/", label: "View store", note: "Open the shop", Icon: Store },
                 ].map(({ href, label, note, Icon }) => (
@@ -123,10 +147,14 @@ function TabBar() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex gap-3 rounded-2xl bg-linen px-4 py-3.5 text-[12px] leading-relaxed text-ink/80">
-                <FlaskConical size={16} strokeWidth={1.6} className="mt-0.5 shrink-0 text-sand" />
-                <p><span className="text-espresso">Demo data.</span> Orders, customers and stock are generated samples. Changes you make are not saved.</p>
-              </div>
+              {mode === "demo" ? (
+                <div className="mt-3 flex gap-3 rounded-2xl bg-linen px-4 py-3.5 text-[12px] leading-relaxed text-ink/80">
+                  <FlaskConical size={16} strokeWidth={1.6} className="mt-0.5 shrink-0 text-sand" />
+                  <p><span className="text-espresso">Demo data.</span> Orders, customers and stock are generated samples. Changes you make are not saved.</p>
+                </div>
+              ) : (
+                <SignOutButton className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-linen px-4 py-3.5 text-[14px] text-espresso active:bg-espresso/[0.05]" />
+              )}
             </motion.div>
           </div>
         )}
@@ -165,6 +193,7 @@ function TabBar() {
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const { mode } = useAdminData();
   return (
     <div className="min-h-dvh bg-bone lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       {/* Sidebar (desktop) */}
@@ -177,7 +206,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <NavLinks />
         </nav>
         <div className="mt-auto space-y-4">
-          <DemoNote />
+          {mode === "demo" ? <DemoNote /> : <LiveNote />}
           <Link href="/" className="flex items-center gap-2 px-3 text-[13px] text-clay transition-colors hover:text-espresso">
             <ExternalLink size={14} strokeWidth={1.5} /> View store
           </Link>
@@ -191,9 +220,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <span className="text-[10px] tracking-[0.24em] text-clay uppercase">Admin</span>
         </Link>
         <div className="flex items-center gap-1">
-          <span className="flex items-center gap-1 rounded-full border border-gold/30 px-2.5 py-1 text-[10px] tracking-[0.14em] text-sand uppercase">
-            <FlaskConical size={11} /> Demo
-          </span>
+          {mode === "demo" && (
+            <span className="flex items-center gap-1 rounded-full border border-gold/30 px-2.5 py-1 text-[10px] tracking-[0.14em] text-sand uppercase">
+              <FlaskConical size={11} /> Demo
+            </span>
+          )}
           <Link href="/" aria-label="View store" className="grid h-10 w-10 place-items-center text-clay active:scale-90">
             <Store size={19} strokeWidth={1.5} />
           </Link>

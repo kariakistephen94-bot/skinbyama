@@ -2,8 +2,8 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, Clock, CreditCard, Truck, XCircle, RotateCcw, X } from "lucide-react";
-import type { OrderStatus } from "@/lib/admin/demo";
-import { statusLabel } from "@/lib/admin/demo";
+import type { OrderStatus } from "@/lib/admin/shared";
+import { statusLabel } from "@/lib/admin/shared";
 import { cn } from "@/lib/format";
 
 /* Status colours (reserved, never used for data series). Always paired with an icon and a label. */

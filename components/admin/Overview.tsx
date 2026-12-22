@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { demo, countsAsSale, inRange, today, categoryName, getCustomer, LOW_STOCK, type DemoOrder } from "@/lib/admin/demo";
-import { categories } from "@/lib/catalog";
+import { countsAsSale, inRange, categoryName, LOW_STOCK, type AdminOrder } from "@/lib/admin/shared";
+import { getCategories } from "@/lib/commerce";
+import { useAdminData } from "./AdminData";
 import { naira } from "@/lib/format";
 import { PageTitle } from "./AdminShell";
 import { Card, Segmented, StatTile, StatusBadge, StockBadge, shortDate } from "./ui";
@@ -14,7 +15,7 @@ const DAY = 86_400_000;
 const label = (t: number, long = false) =>
   new Date(t).toLocaleDateString("en-GB", long ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short", timeZone: "UTC" });
 
-function summarise(orders: DemoOrder[]) {
+function summarise(orders: AdminOrder[]) {
   const sales = orders.filter(countsAsSale);
   const revenue = sales.reduce((s, o) => s + o.total, 0);
   return { sales, revenue, count: sales.length, aov: sales.length ? revenue / sales.length : 0 };
@@ -22,13 +23,15 @@ function summarise(orders: DemoOrder[]) {
 const change = (a: number, b: number) => (b ? (a - b) / b : null);
 
 export function Overview() {
+  const demo = useAdminData();
+  const { today, getCustomer, mode } = demo;
   const [range, setRange] = useState<Range>("30");
   const n = Number(range);
   const period = `previous ${n} days`;
 
   const s = useMemo(() => {
-    const cur = demo.orders.filter((o) => inRange(o, n));
-    const prev = demo.orders.filter((o) => inRange(o, 2 * n, n));
+    const cur = demo.orders.filter((o) => inRange(o, today, n));
+    const prev = demo.orders.filter((o) => inRange(o, today, 2 * n, n));
     const a = summarise(cur);
     const b = summarise(prev);
     const firstIn = (from: number, to: number) =>
@@ -57,8 +60,11 @@ export function Overview() {
         p.revenue += l.total;
         byProduct.set(l.productId, p);
       }
-    const cats = categories.map((c) => ({ label: categoryName(c.slug), value: byCat.get(c.slug) ?? 0 })).sort((x, y) => y.value - x.value);
-    const pay = (["Card", "Bank transfer", "USSD"] as const).map((m) => {
+    const cats = [...getCategories().map((c) => c.slug as string), ...(byCat.has("sets") ? ["sets"] : [])]
+      .map((slug) => ({ label: categoryName(slug), value: byCat.get(slug) ?? 0 }))
+      .sort((x, y) => y.value - x.value);
+    const methods = [...new Set(["Card", "Bank transfer", "USSD", ...a.sales.map((o) => o.payment)])].filter((m) => m !== "—");
+    const pay = methods.map((m) => {
       const os = a.sales.filter((o) => o.payment === m);
       return { label: m, value: os.length, sub: naira(os.reduce((x, o) => x + o.total, 0)) };
     });
@@ -76,7 +82,7 @@ export function Overview() {
       toShip: demo.orders.filter((o) => o.status === "processing").length,
       awaiting: demo.orders.filter((o) => o.status === "pending_payment").length,
     };
-  }, [n]);
+  }, [n, demo, today]);
 
   const low = demo.stock.filter((r) => r.stock < LOW_STOCK).sort((x, y) => x.stock - y.stock).slice(0, 5);
 
@@ -84,7 +90,7 @@ export function Overview() {
     <>
       <PageTitle
         title="Good to see you."
-        subtitle={`Store performance for the last ${n} days. All figures are demo data.`}
+        subtitle={`Store performance for the last ${n} days.${mode === "demo" ? " All figures are demo data." : ""}`}
         actions={
           <Segmented
             label="Date range"
@@ -150,10 +156,11 @@ export function Overview() {
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Card title="Recent orders" action={<Link href="/admin/orders" className="link-underline text-[12px] text-clay">View all</Link>}>
+          {!demo.orders.length && <p className="text-[13px] text-clay">No orders yet. They appear here as soon as someone checks out.</p>}
           <ul className="divide-y divide-espresso/10">
             {demo.orders.slice(0, 6).map((o) => (
               <li key={o.ref}>
-                <Link href={`/admin/orders?open=${o.ref}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 text-[13px] transition-colors hover:bg-espresso/[0.03] sm:grid-cols-[110px_minmax(0,1fr)_120px_100px]">
+                <Link href={`/admin/orders?open=${o.ref}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 text-[13px] transition-colors hover:bg-espresso/[0.03] sm:grid-cols-[180px_minmax(0,1fr)_120px_100px]">
                   <span className="text-espresso tabular-nums">{o.ref}</span>
                   <span className="order-3 truncate text-clay sm:order-none">{getCustomer(o.customerId)?.name} · {shortDate(o.createdAt)}</span>
                   <StatusBadge status={o.status} className="order-4 sm:order-none" />

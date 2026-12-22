@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { brand } from "@/lib/catalog";
+import { loadCatalog } from "@/lib/supabase/catalog";
 import { naira } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Delivery & returns", description: "Delivery times and costs across Lagos and Nigeria, and how returns work at Skin by Ama." };
 
-export default function ShippingPage() {
+export default async function ShippingPage() {
+  await loadCatalog();
   return (
     <>
       <PageHero eyebrow="Delivery & returns" title={<>From our hands <em className="text-cocoa">to yours.</em></>} />

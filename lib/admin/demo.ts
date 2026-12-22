@@ -6,46 +6,16 @@
  * Names are fictional and emails use the reserved example.com domain.
  * Replace this module with real queries once orders are persisted.
  */
-import { products, categories, brand } from "@/lib/catalog";
-import type { CategorySlug, Product } from "@/lib/types";
+import { products, brand } from "@/lib/catalog";
+import type { Product } from "@/lib/types";
 
-export type OrderStatus = "pending_payment" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
-export type PaymentMethod = "Card" | "Bank transfer" | "USSD";
-
-export interface DemoLine {
-  productId: string;
-  name: string;
-  category: CategorySlug;
-  variant: string;
-  quantity: number;
-  unitPrice: number;
-  total: number;
-}
-export interface DemoOrder {
-  ref: string;
-  createdAt: string; // ISO
-  status: OrderStatus;
-  customerId: string;
-  lines: DemoLine[];
-  subtotal: number;
-  shipping: number;
-  total: number;
-  payment: PaymentMethod;
-  zone: "lagos" | "outside";
-  city: string;
-  state: string;
-  address: string;
-}
-export interface DemoCustomer {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  city: string;
-  state: string;
-  zone: "lagos" | "outside";
-  firstOrderAt: string;
-}
+import type { AdminCustomer, AdminData, AdminLine, AdminOrder, OrderStatus, StockRow } from "./shared";
+import { LOW_STOCK, statusLabel, countsAsSale, categoryName } from "./shared";
+export { LOW_STOCK, statusLabel, countsAsSale, categoryName };
+export type { OrderStatus, StockRow };
+export type DemoLine = AdminLine;
+export type DemoOrder = AdminOrder;
+export type DemoCustomer = AdminCustomer;
 
 // ── Seeded random ────────────────────────────────────────────────────────
 function mulberry32(seed: number) {
@@ -168,41 +138,18 @@ for (const c of customers) {
 }
 
 // ── Stock ────────────────────────────────────────────────────────────────
-export interface StockRow {
-  product: Product;
-  variant: string;
-  variantId: string;
-  price: number;
-  stock: number;
-}
 const stock: StockRow[] = products.flatMap((p) =>
   p.variants.map((v) => ({
-    product: p,
+    product: { ...p, published: true },
     variant: v.label,
     variantId: v.id,
     price: v.price,
     stock: !p.inStock ? 0 : rand() < 0.14 ? Math.floor(1 + rand() * 8) : Math.floor(18 + rand() * 120),
   }))
 );
-export const LOW_STOCK = 10;
 
 // ── Public helpers ───────────────────────────────────────────────────────
 export const demo = { orders, customers, stock };
-export const categoryName = (slug: CategorySlug) => categories.find((c) => c.slug === slug)?.name ?? slug;
 
-/** Revenue counts paid orders only (not pending, cancelled or refunded). */
-export const countsAsSale = (o: DemoOrder) => o.status !== "cancelled" && o.status !== "refunded" && o.status !== "pending_payment";
-
-export function inRange(o: DemoOrder, fromDaysAgo: number, toDaysAgo = 0) {
-  const t = Date.parse(o.createdAt);
-  return t >= today - (fromDaysAgo - 1) * DAY && t < today + DAY - toDaysAgo * DAY;
-}
-
-export const statusLabel: Record<OrderStatus, string> = {
-  pending_payment: "Awaiting payment",
-  processing: "Processing",
-  shipped: "Shipped",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-  refunded: "Refunded",
-};
+/** The dashboard's data in demo mode: generated samples, nothing stored. */
+export const demoData: AdminData = { mode: "demo", today, orders, customers, stock, messages: [], subscribers: [], user: null };

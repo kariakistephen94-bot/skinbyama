@@ -54,7 +54,8 @@ export function Ritual() {
         </div>
         <ol className="grid grid-cols-1 gap-px bg-gold/15 md:grid-cols-3">
           {ritual.map((r) => {
-            const p = getProduct(r.slug)!;
+            const p = getProduct(r.slug);
+            if (!p) return null;
             return (
               <li data-reveal key={r.step} className="group bg-night transition-colors duration-700 hover:bg-cream">
                 <Link href={`/product/${p.slug}`} className="block p-6 lg:p-10">
@@ -84,8 +85,9 @@ export function Ritual() {
 }
 
 export function SignatureScent() {
-  const p = getProduct("ama-eau-de-parfum")!;
+  const p = getProduct("ama-eau-de-parfum");
   const add = useCart((s) => s.add);
+  if (!p) return null;
   return (
     <section className="container-x py-24 lg:py-36">
       <Reveal className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">

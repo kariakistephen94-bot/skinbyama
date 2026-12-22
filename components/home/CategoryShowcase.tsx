@@ -8,13 +8,13 @@ import { ArrowUpRight } from "lucide-react";
 import { getByCategory, getCategories } from "@/lib/commerce";
 import { PackShot } from "@/components/product/PackShot";
 
-const cats = getCategories();
 
 /**
  * Pinned, horizontally-scrolling editorial of the seven categories on desktop;
  * a native swipeable carousel on touch screens.
  */
 export function CategoryShowcase() {
+  const cats = getCategories();
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
 

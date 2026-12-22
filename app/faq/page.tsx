@@ -3,10 +3,11 @@ import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { brand } from "@/lib/catalog";
 import { naira } from "@/lib/format";
+import { loadCatalog } from "@/lib/supabase/catalog";
 
 export const metadata: Metadata = { title: "FAQ", description: "Delivery times and costs, payment, returns, ingredients and how to know your Skin by Ama products are genuine." };
 
-const faqs = [
+const getFaqs = () => [
   { q: "How long does delivery take?", a: `Within Lagos, orders arrive in ${brand.shipping.lagos.eta}. Outside Lagos, allow ${brand.shipping.outside.eta}.` },
   { q: "How much is delivery?", a: `Delivery is ${naira(brand.shipping.lagos.fee)} within Lagos and ${naira(brand.shipping.outside.fee)} elsewhere in Nigeria. Orders over ${naira(brand.freeShippingThreshold)} ship free.` },
   { q: "How can I pay?", a: "By card, bank transfer or USSD. Payments are handled securely by Paystack, so we never see or store your card details." },
@@ -17,7 +18,9 @@ const faqs = [
   { q: "My order arrived damaged. What now?", a: "We're sorry. Send us a photo within 48 hours of delivery and we'll arrange a replacement or a refund, whichever you prefer." },
 ];
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  await loadCatalog();
+  const faqs = getFaqs();
   const jsonLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
   return (
     <>

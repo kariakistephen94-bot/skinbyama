@@ -6,15 +6,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Plus } from "lucide-react";
-import { getCategories, getProduct } from "@/lib/commerce";
+import { getCategories, getProduct, getProducts } from "@/lib/commerce";
 import { useCart } from "@/lib/cart";
 import { naira } from "@/lib/format";
 import { PackShot } from "@/components/product/PackShot";
 
 const HeroStage = dynamic(() => import("@/components/three/HeroStage"), { ssr: false });
 
-const signature = getProduct("ama-eau-de-parfum")!;
-const categories = getCategories();
 
 function supportsWebGL() {
   try {
@@ -39,6 +37,9 @@ function Chars({ text, className }: { text: string; className?: string }) {
 }
 
 export function Hero() {
+  // The house scent; if it has been renamed or hidden, fall back to another product so the hero still works.
+  const signature = getProduct("ama-eau-de-parfum") ?? getProducts()[0];
+  const categories = getCategories();
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
   const progress = useRef(0);
@@ -195,12 +196,12 @@ export function Hero() {
               <h2 className="display mt-5 text-[clamp(2.6rem,7vw,6.4rem)] !leading-[0.92] !text-espresso">
                 Ama <em className="text-sand">Eau de Parfum</em>
               </h2>
-              <p className="mt-6 max-w-[400px] text-[15px] leading-relaxed text-espresso/70">{signature.description}</p>
+              <p className="mt-6 max-w-[400px] text-[15px] leading-relaxed text-espresso/70">{signature?.description}</p>
               <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-5">
-                <button onClick={() => add(signature.id, signature.variants[0].id)} className="btn-light">
-                  <Plus size={14} /> Add to bag — {naira(signature.variants[0].price)}
+                <button onClick={() => signature && add(signature.id, signature.variants[0].id)} className="btn-light">
+                  <Plus size={14} /> Add to bag — {signature ? naira(signature.variants[0].price) : ""}
                 </button>
-                <Link href={`/product/${signature.slug}`} className="link-underline text-[12px] tracking-[0.2em] text-espresso uppercase">
+                <Link href={signature ? `/product/${signature.slug}` : "/shop/perfumes"} className="link-underline text-[12px] tracking-[0.2em] text-espresso uppercase">
                   Meet the scent
                 </Link>
               </div>

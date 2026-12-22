@@ -6,12 +6,20 @@ import { naira } from "@/lib/format";
 import { useCart } from "@/lib/cart";
 import { OrderStatus } from "./OrderStatus";
 
-/** Demo mode: the order lives only in this browser tab (sessionStorage), never on a server. */
-export function OrderView({ orderRef }: { orderRef: string }) {
-  const [order, setOrder] = useState<Order | null | undefined>(undefined);
+/**
+ * With Supabase connected the page receives the saved order (`saved`). In demo mode, or if the
+ * database could not be read, the order is read from this browser tab (sessionStorage).
+ */
+export function OrderView({ orderRef, saved }: { orderRef: string; saved?: Order | null }) {
+  const [order, setOrder] = useState<Order | null | undefined>(saved ?? undefined);
   const clear = useCart((s) => s.clear);
 
   useEffect(() => {
+    if (saved) {
+      // Order placed without online payment: it's done, so empty the bag.
+      if (!saved.paystack) clear();
+      return;
+    }
     try {
       const raw = sessionStorage.getItem(`sba-order:${orderRef}`);
       const found = raw ? (JSON.parse(raw) as Order) : null;
@@ -21,7 +29,7 @@ export function OrderView({ orderRef }: { orderRef: string }) {
     } catch {
       setOrder(null);
     }
-  }, [orderRef, clear]);
+  }, [orderRef, clear, saved]);
 
   if (order === undefined) return <div className="container-x min-h-[60vh] py-20" />;
 
@@ -43,7 +51,7 @@ export function OrderView({ orderRef }: { orderRef: string }) {
   return (
     <div className="container-x max-w-3xl py-20">
       <p className="eyebrow">Order {order.ref}</p>
-      <OrderStatus orderRef={order.ref} total={order.total} hasPayment={Boolean(order.paystack)} firstName={order.customer.firstName} />
+      <OrderStatus orderRef={order.ref} total={order.total} hasPayment={Boolean(order.paystack)} firstName={order.customer.firstName} initialStatus={order.status} />
       <div className="mt-12 bg-cream p-6 lg:p-8">
         <ul className="divide-y divide-espresso/10 text-[14px]">
           {order.lines.map((l, i) => (

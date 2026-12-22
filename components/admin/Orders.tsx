@@ -2,7 +2,9 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Mail, Phone, MapPin } from "lucide-react";
-import { demo, getCustomer, statusLabel, type DemoOrder, type OrderStatus } from "@/lib/admin/demo";
+import { statusLabel, type AdminOrder as DemoOrder, type OrderStatus } from "@/lib/admin/shared";
+import { setOrderStatus } from "@/app/admin/actions";
+import { useAdminData } from "./AdminData";
 import { naira, cn } from "@/lib/format";
 import { useUI } from "@/lib/ui";
 import { PageTitle } from "./AdminShell";
@@ -24,6 +26,8 @@ const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
 };
 
 export function Orders() {
+  const demo = useAdminData();
+  const { getCustomer, mode } = demo;
   const params = useSearchParams();
   const router = useRouter();
   const notify = useUI((s) => s.notify);
@@ -48,7 +52,7 @@ export function Orders() {
       const c = getCustomer(o.customerId);
       return o.ref.toLowerCase().includes(term) || c?.name.toLowerCase().includes(term) || c?.email.includes(term) || o.city.toLowerCase().includes(term);
     });
-  }, [q, filter, status]);
+  }, [q, filter, status, demo, getCustomer]);
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const rows = list.slice(page * PAGE, page * PAGE + PAGE);
@@ -60,7 +64,7 @@ export function Orders() {
       if (st === "cancelled" || st === "refunded") m.closed = (m.closed ?? 0) + 1;
     }
     return m;
-  }, [status]);
+  }, [status, demo]);
 
   const open = (ref: string | null) => {
     const sp = new URLSearchParams(params.toString());
@@ -72,7 +76,7 @@ export function Orders() {
 
   return (
     <>
-      <PageTitle title="Orders" subtitle={`${demo.orders.length.toLocaleString("en-NG")} orders in the last 6 months · demo data`} />
+      <PageTitle title="Orders" subtitle={mode === "demo" ? `${demo.orders.length.toLocaleString("en-NG")} orders in the last 6 months · demo data` : `${demo.orders.length.toLocaleString("en-NG")} ${demo.orders.length === 1 ? "order" : "orders"}`} />
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <SearchInput value={q} onChange={(v) => { setQ(v); setPage(0); }} placeholder="Search by order, name, email or city" />
@@ -95,7 +99,7 @@ export function Orders() {
 
       <div className="border border-espresso/10 bg-cream">
         {/* Header (desktop) */}
-        <div className="hidden grid-cols-[120px_minmax(0,1.4fr)_minmax(0,1fr)_120px_140px_110px] gap-4 border-b border-espresso/10 px-5 py-3 text-[11px] tracking-[0.14em] text-clay uppercase md:grid">
+        <div className="hidden grid-cols-[190px_minmax(0,1.4fr)_minmax(0,1fr)_100px_140px_110px] gap-4 border-b border-espresso/10 px-5 py-3 text-[11px] tracking-[0.14em] text-clay uppercase md:grid">
           <span>Order</span><span>Customer</span><span>Delivery</span><span>Date</span><span>Status</span><span className="text-right">Total</span>
         </div>
         {rows.length ? (
@@ -104,7 +108,7 @@ export function Orders() {
               const c = getCustomer(o.customerId);
               return (
                 <li key={o.ref}>
-                  <button onClick={() => open(o.ref)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-left text-[13px] transition-colors hover:bg-espresso/[0.03] sm:px-5 md:grid-cols-[120px_minmax(0,1.4fr)_minmax(0,1fr)_120px_140px_110px] md:items-center">
+                  <button onClick={() => open(o.ref)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-left text-[13px] transition-colors hover:bg-espresso/[0.03] sm:px-5 md:grid-cols-[190px_minmax(0,1.4fr)_minmax(0,1fr)_100px_140px_110px] md:items-center">
                     <span className="text-espresso tabular-nums">{o.ref}</span>
                     <span className="text-right text-espresso tabular-nums md:order-last">{naira(o.total)}</span>
                     <span className="truncate text-ink">{c?.name}</span>
@@ -141,9 +145,19 @@ export function Orders() {
           <OrderDetail
             order={current}
             status={status(current)}
-            onStatus={(to) => {
-              setOverrides((m) => ({ ...m, [current.ref]: to }));
-              notify(`${current.ref} marked as ${statusLabel[to].toLowerCase()} (demo, not saved)`);
+            onStatus={async (to) => {
+              const ref = current.ref;
+              const before = status(current);
+              setOverrides((m) => ({ ...m, [ref]: to }));
+              if (mode === "demo") return notify(`${ref} marked as ${statusLabel[to].toLowerCase()} (demo, not saved)`);
+              const res = await setOrderStatus(ref, to);
+              if (res.ok) {
+                notify(`${ref} marked as ${statusLabel[to].toLowerCase()}`);
+                router.refresh();
+              } else {
+                setOverrides((m) => ({ ...m, [ref]: before }));
+                notify(`Couldn't update ${ref}: ${res.error}`);
+              }
             }}
           />
         )}
@@ -153,6 +167,7 @@ export function Orders() {
 }
 
 function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: OrderStatus; onStatus: (s: OrderStatus) => void }) {
+  const { getCustomer } = useAdminData();
   const c = getCustomer(order.customerId);
   const next = NEXT[status];
   const steps: OrderStatus[] = ["pending_payment", "processing", "shipped", "delivered"];
@@ -187,8 +202,8 @@ function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: Or
       <section>
         <h3 className="eyebrow mb-3">Items</h3>
         <ul className="divide-y divide-espresso/10 border-y border-espresso/10">
-          {order.lines.map((l) => (
-            <li key={l.productId} className="flex justify-between gap-4 py-3">
+          {order.lines.map((l, i) => (
+            <li key={`${l.productId}:${l.variantId ?? i}`} className="flex justify-between gap-4 py-3">
               <span className="min-w-0">
                 <span className="block truncate text-ink">{l.name}</span>
                 <span className="text-[12px] text-clay">{l.variant} · {l.quantity} × {naira(l.unitPrice)}</span>
@@ -214,6 +229,7 @@ function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: Or
             <li className="flex items-center gap-2"><Phone size={14} className="text-clay" /> {c.phone}</li>
             <li className="flex items-start gap-2"><MapPin size={14} className="mt-0.5 shrink-0 text-clay" /> {order.address}, {order.city}, {order.state}</li>
           </ul>
+          {order.notes && <p className="mt-3 border-l-2 border-gold/40 pl-3 text-[13px] text-ink/80">{order.notes}</p>}
         </section>
       )}
     </div>

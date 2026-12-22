@@ -2,11 +2,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ExternalLink, Minus, Plus, Trash2 } from "lucide-react";
-import { demo, countsAsSale, inRange, categoryName, LOW_STOCK, type StockRow } from "@/lib/admin/demo";
+import { EyeOff, ExternalLink, Minus, Pencil, Plus } from "lucide-react";
+import { countsAsSale, inRange, categoryName, LOW_STOCK, type StockRow } from "@/lib/admin/shared";
 import { useDrafts } from "@/lib/admin/drafts";
-import { AddProduct } from "./AddProduct";
-import { categories } from "@/lib/catalog";
+import { getCategories } from "@/lib/commerce";
+import { useUI } from "@/lib/ui";
+import { adjustStock } from "@/app/admin/actions";
+import { ProductForm, type ProductFormInitial } from "./ProductForm";
+import { useAdminData } from "./AdminData";
 import { naira, cn } from "@/lib/format";
 import { PackShot } from "@/components/product/PackShot";
 import { PageTitle } from "./AdminShell";
@@ -15,6 +18,11 @@ import { SearchInput, SidePanel, StockBadge } from "./ui";
 type StockFilter = "all" | "low" | "out";
 
 export function Products() {
+  const demo = useAdminData();
+  const { mode, today } = demo;
+  const live = mode === "live";
+  const notify = useUI((s) => s.notify);
+  const categories = getCategories();
   const params = useSearchParams();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>("all");
@@ -24,30 +32,44 @@ export function Products() {
     if (stockParam) setStockFilter(stockParam as StockFilter);
   }, [stockParam]);
   const [levels, setLevels] = useState<Record<string, number>>({});
+  // Live: fresh figures from the server replace local adjustments.
+  useEffect(() => {
+    if (live) setLevels({});
+  }, [live, demo.stock]);
   const router = useRouter();
   const adding = params.get("new") === "1";
-  const setAdding = (on: boolean) => {
+  const editId = params.get("edit");
+  const setParam = (k: "new" | "edit", v: string | null) => {
     const sp = new URLSearchParams(params.toString());
-    if (on) sp.set("new", "1");
-    else sp.delete("new");
+    sp.delete("new");
+    sp.delete("edit");
+    if (v) sp.set(k, v);
     router.replace(`/admin/products${sp.toString() ? `?${sp}` : ""}`, { scroll: false });
   };
-  const drafts = useDrafts((s) => s.drafts);
-  const removeDraft = useDrafts((s) => s.remove);
+  const setAdding = (on: boolean) => setParam("new", on ? "1" : null);
+  const allDrafts = useDrafts((s) => s.drafts);
+  const drafts = useMemo(() => (live ? [] : allDrafts), [live, allDrafts]);
   const draftIds = useMemo(() => new Set(drafts.map((d) => d.product.id)), [drafts]);
   const allRows = useMemo<StockRow[]>(
     () => [
       ...drafts.flatMap((d) => d.product.variants.map((v) => ({ product: d.product, variant: v.label, variantId: v.id, price: v.price, stock: d.stock[v.id] ?? 0 }))),
-      ...demo.stock,
+      ...demo.stock.filter((r) => !draftIds.has(r.product.id)),
     ],
-    [drafts]
+    [drafts, draftIds, demo.stock]
   );
 
   const sold30 = useMemo(() => {
     const m = new Map<string, number>();
-    for (const o of demo.orders) if (countsAsSale(o) && inRange(o, 30)) for (const l of o.lines) m.set(l.productId, (m.get(l.productId) ?? 0) + l.quantity);
+    for (const o of demo.orders) if (countsAsSale(o) && inRange(o, today, 30)) for (const l of o.lines) m.set(l.productId, (m.get(l.productId) ?? 0) + l.quantity);
     return m;
-  }, []);
+  }, [demo.orders, today]);
+
+  const editing = useMemo<ProductFormInitial | undefined>(() => {
+    if (!editId) return undefined;
+    const rows = allRows.filter((r) => r.product.id === editId);
+    if (!rows.length) return undefined;
+    return { product: rows[0].product, stock: Object.fromEntries(rows.map((r) => [r.variantId, levels[`${editId}:${r.variantId}`] ?? r.stock])) };
+  }, [editId, allRows]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const key = (pid: string, vid: string) => `${pid}:${vid}`;
   const level = (pid: string, vid: string, base: number) => levels[key(pid, vid)] ?? base;
@@ -69,14 +91,27 @@ export function Products() {
     });
   }, [q, cat, stockFilter, levels, allRows]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const adjust = (pid: string, vid: string, base: number, by: number) =>
-    setLevels((m) => ({ ...m, [key(pid, vid)]: Math.max(0, level(pid, vid, base) + by) }));
+  const adjust = async (pid: string, vid: string, base: number, by: number) => {
+    const before = level(pid, vid, base);
+    setLevels((m) => ({ ...m, [key(pid, vid)]: Math.max(0, before + by) }));
+    if (!live) return;
+    const res = await adjustStock(pid, vid, by);
+    if (res.ok) setLevels((m) => ({ ...m, [key(pid, vid)]: res.data ?? Math.max(0, before + by) }));
+    else {
+      setLevels((m) => ({ ...m, [key(pid, vid)]: before }));
+      notify(`Couldn't update stock: ${res.error}`);
+    }
+  };
 
   return (
     <>
       <PageTitle
         title="Products"
-        subtitle={`${new Set(demo.stock.map((r) => r.product.id)).size} products from the live catalogue${drafts.length ? ` + ${drafts.length} added in this demo` : ""} · stock levels are demo data`}
+        subtitle={
+          live
+            ? `${new Set(demo.stock.map((r) => r.product.id)).size} products · ${demo.stock.filter((r) => !r.product.published).length ? `${new Set(demo.stock.filter((r) => !r.product.published).map((r) => r.product.id)).size} hidden from the shop · ` : ""}changes save straight away`
+            : `${new Set(demo.stock.map((r) => r.product.id)).size} products from the catalogue${drafts.length ? ` · ${drafts.length} added or edited in this demo` : ""} · stock levels are demo data`
+        }
         actions={
           <button onClick={() => setAdding(true)} className="btn-primary hidden h-11 gap-2 px-5 text-[12px] lg:inline-flex">
             <Plus size={16} /> Add product
@@ -129,18 +164,24 @@ export function Products() {
                     <p className="mt-0.5 text-[12px] text-clay">
                       {categoryName(p.category)} · {sold30.get(p.id) ?? 0} sold in 30 days
                     </p>
-                    {draftIds.has(p.id) ? (
-                      <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-gold/35 px-2 py-0.5 text-[10px] tracking-[0.12em] text-sand uppercase">Added · not saved</span>
-                        <button onClick={() => removeDraft(p.id)} className="inline-flex items-center gap-1 text-[11px] text-clay hover:text-espresso">
-                          <Trash2 size={11} /> Remove
-                        </button>
-                      </span>
-                    ) : (
-                      <Link href={`/product/${p.slug}`} className="mt-1 inline-flex items-center gap-1 text-[11px] text-clay hover:text-espresso">
-                        View in store <ExternalLink size={11} />
-                      </Link>
-                    )}
+                    <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      {draftIds.has(p.id) && (
+                        <span className="rounded-full border border-gold/35 px-2 py-0.5 text-[10px] tracking-[0.12em] text-sand uppercase">Demo · not saved</span>
+                      )}
+                      {!p.published && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-espresso/20 px-2 py-0.5 text-[10px] tracking-[0.12em] text-clay uppercase">
+                          <EyeOff size={10} /> Hidden
+                        </span>
+                      )}
+                      <button onClick={() => setParam("edit", p.id)} className="inline-flex items-center gap-1 text-[11px] text-sand hover:text-espresso">
+                        <Pencil size={11} /> Edit
+                      </button>
+                      {p.published && !p.id.startsWith("draft-") && (
+                        <Link href={`/product/${p.slug}`} className="inline-flex items-center gap-1 text-[11px] text-clay hover:text-espresso">
+                          View in store <ExternalLink size={11} />
+                        </Link>
+                      )}
+                    </span>
                   </div>
                 </div>
                 <ul className="divide-y divide-espresso/10 border-t border-espresso/10 md:border-t-0">
@@ -171,7 +212,9 @@ export function Products() {
       ) : (
         <p className="border border-espresso/10 bg-cream px-5 py-14 text-center text-[14px] text-clay">No products match.</p>
       )}
-      <p className="mt-4 text-[12px] text-clay">Stock changes and added products are for the demo and reset when the page reloads.</p>
+      <p className="mt-4 text-[12px] text-clay">
+        {live ? "Stock goes down automatically when an order is paid, and back up if it is cancelled or refunded." : "Stock changes and added products are for the demo and reset when the page reloads."}
+      </p>
 
       {/* Floating add button (phones & tablets) */}
       <button
@@ -182,8 +225,8 @@ export function Products() {
         <Plus size={24} strokeWidth={2} />
       </button>
 
-      <SidePanel open={adding} onClose={() => setAdding(false)} title="Add product">
-        <AddProduct onDone={() => setAdding(false)} />
+      <SidePanel open={adding || Boolean(editing)} onClose={() => setParam("new", null)} title={editing ? `Edit ${editing.product.name}` : "Add product"}>
+        {editing ? <ProductForm key={editing.product.id} initial={editing} onDone={() => setParam("edit", null)} /> : adding ? <ProductForm key="new" onDone={() => setAdding(false)} /> : null}
       </SidePanel>
     </>
   );

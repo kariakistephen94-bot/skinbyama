@@ -2,18 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts, fromPrice } from "@/lib/commerce";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { loadCatalog } from "@/lib/supabase/catalog";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await loadCatalog();
   return getProducts().map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await loadCatalog();
   const p = getProduct((await params).slug);
   if (!p) return {};
   return { title: p.name, description: p.summary, openGraph: { title: p.name, description: p.summary } };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  await loadCatalog();
   const product = getProduct((await params).slug);
   if (!product) notFound();
   const jsonLd = {

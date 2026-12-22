@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Mail, Phone, MapPin } from "lucide-react";
-import { demo, countsAsSale, type DemoCustomer } from "@/lib/admin/demo";
+import { countsAsSale, type AdminCustomer, type AdminOrder } from "@/lib/admin/shared";
+import { useAdminData } from "./AdminData";
 import { naira, cn } from "@/lib/format";
 import { PageTitle } from "./AdminShell";
 import { SearchInput, SidePanel, StatusBadge, StatTile, shortDate } from "./ui";
@@ -11,6 +12,7 @@ type Sort = "spent" | "orders" | "recent";
 const PAGE = 15;
 
 export function Customers() {
+  const demo = useAdminData();
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("spent");
   const [page, setPage] = useState(0);
@@ -23,7 +25,7 @@ export function Customers() {
         const paid = orders.filter(countsAsSale);
         return { c, orders, count: paid.length, spent: paid.reduce((s, o) => s + o.total, 0), last: orders[0]?.createdAt ?? "" };
       }),
-    []
+    [demo]
   );
 
   const list = useMemo(() => {
@@ -42,7 +44,7 @@ export function Customers() {
 
   return (
     <>
-      <PageTitle title="Customers" subtitle="Everyone who has ordered in the last 6 months · fictional demo customers" />
+      <PageTitle title="Customers" subtitle={demo.mode === "demo" ? "Everyone who has ordered in the last 6 months · fictional demo customers" : "Everyone who has placed an order"} />
 
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatTile label="Customers" value={stats.length.toLocaleString("en-NG")} />
@@ -105,7 +107,7 @@ export function Customers() {
   );
 }
 
-function CustomerDetail({ c, orders, spent, count }: { c: DemoCustomer; orders: typeof demo.orders; spent: number; count: number }) {
+function CustomerDetail({ c, orders, spent, count }: { c: AdminCustomer; orders: AdminOrder[]; spent: number; count: number }) {
   return (
     <div className="space-y-8 text-[14px]">
       <ul className="space-y-1.5 text-[13px] text-ink/80">

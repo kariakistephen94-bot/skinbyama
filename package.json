@@ -6,11 +6,15 @@
     "dev": "next dev -p ${PORT:-3100}",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:seed": "node --env-file-if-exists=.env.local scripts/seed.mts",
+    "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.mts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^14.14.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.91.0",

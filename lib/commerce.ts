@@ -1,47 +1,53 @@
 /**
- * Commerce data layer. Every page reads products through these functions, so
- * swapping the static catalogue for a real backend (Shopify Storefront,
- * Medusa, Paystack Commerce, a CMS…) means changing this file only.
+ * Commerce data layer. Every page reads products through these functions. They read the
+ * current catalogue (lib/catalog-store.ts): the live Supabase catalogue when it is connected,
+ * otherwise the static one in lib/catalog.ts.
  */
-import { bundles, categories, products } from "./catalog";
+import { currentCatalog } from "./catalog-store";
 import type { CategorySlug, Product, Review } from "./types";
+
+const categoriesNow = () => currentCatalog().categories;
+const productsNow = () => currentCatalog().products;
 
 export type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "name";
 
 export function getCategories() {
-  return categories;
+  return categoriesNow();
 }
 export function getCategory(slug: string) {
-  return categories.find((c) => c.slug === slug);
+  return categoriesNow().find((c) => c.slug === slug);
 }
 export function getProducts() {
-  return products;
+  return productsNow();
 }
 export function getProduct(slug: string) {
-  return products.find((p) => p.slug === slug);
+  return productsNow().find((p) => p.slug === slug);
 }
 export function getProductById(id: string) {
-  return products.find((p) => p.id === id);
+  return productsNow().find((p) => p.id === id);
 }
 export function getByTag(tag: Product["tags"][number], limit = 8) {
-  return products.filter((p) => p.tags.includes(tag)).slice(0, limit);
+  return productsNow().filter((p) => p.tags.includes(tag)).slice(0, limit);
 }
 export function getByCategory(slug: CategorySlug) {
-  return products.filter((p) => p.category === slug);
+  return productsNow().filter((p) => p.category === slug);
 }
 export function getBundles() {
-  return bundles.map((b) => {
-    const items = b.productIds.map(getProductById).filter(Boolean) as Product[];
-    const sum = items.reduce((s, p) => s + p.variants[0].price, 0);
-    return { ...b, items, compareAt: sum };
-  });
+  return currentCatalog()
+    .bundles.map((b) => {
+      const items = b.productIds.map(getProductById).filter(Boolean) as Product[];
+      const sum = items.reduce((s, p) => s + (p.variants[0]?.price ?? 0), 0);
+      return { ...b, items, compareAt: sum };
+    })
+    // A set is only offered while every product in it is in the shop.
+    .filter((b) => b.items.length > 0 && b.items.length === b.productIds.length);
 }
 export function fromPrice(p: Product) {
-  return Math.min(...p.variants.map((v) => v.price));
+  return p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : 0;
 }
 export function getRelated(p: Product, limit = 4) {
-  const same = products.filter((x) => x.category === p.category && x.id !== p.id);
-  const others = products.filter((x) => x.category !== p.category && x.tags.includes("bestseller"));
+  const same = productsNow().filter((x) => x.category === p.category && x.id !== p.id);
+  const others = productsNow().filter((x) => x.category !== p.category && x.tags.includes("bestseller"));
   return [...same, ...others].slice(0, limit);
 }
 /** Reviews: none are published until real, verified customer reviews exist. */
@@ -53,7 +59,7 @@ export function searchProducts(q: string) {
   const term = q.trim().toLowerCase();
   if (!term) return [];
   const words = term.split(/\s+/);
-  return products
+  return productsNow()
     .map((p) => {
       const cat = getCategory(p.category)?.name ?? "";
       const hay = `${p.name} ${cat} ${p.summary} ${p.description}`.toLowerCase();

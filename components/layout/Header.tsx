@@ -12,16 +12,16 @@ import { useUI } from "@/lib/ui";
 import { brand } from "@/lib/catalog";
 import { cn, naira } from "@/lib/format";
 import { PackShot } from "@/components/product/PackShot";
-
-const categories = getCategories();
+import type { CategorySlug } from "@/lib/types";
 
 export function Header() {
+  const categories = getCategories();
   const pathname = usePathname();
   const overHero = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [onDark, setOnDark] = useState(overHero);
   const [mega, setMega] = useState(false);
-  const [hovered, setHovered] = useState(categories[0].slug);
+  const [hovered, setHovered] = useState<CategorySlug>(categories[0]?.slug ?? "lotions");
   const { count } = useCartSummary();
   const setCartOpen = useCart((s) => s.setOpen);
   const { setSearch, menuOpen, setMenu } = useUI();

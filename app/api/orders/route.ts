@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { createOrder, OrderError, type Zone } from "@/lib/orders";
+import { attachPaystackReference, createOrder, OrderError, type Zone } from "@/lib/orders";
 import { brand } from "@/lib/catalog";
 import { initializeTransaction, paystackEnabled } from "@/lib/paystack";
+import { loadCatalog } from "@/lib/supabase/catalog";
 import { isEmail, str } from "@/lib/validate";
 import type { CartLine } from "@/lib/types";
 
@@ -31,6 +32,8 @@ export async function POST(req: Request) {
   if (missing.length) return NextResponse.json({ error: "Please complete all required delivery details.", fields: missing }, { status: 400 });
 
   try {
+    // Price the bag from the live catalogue (prices, delivery fees), never from the browser.
+    await loadCatalog();
     const order = await createOrder(lines, zone, customer);
     const origin = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin;
     if (paystackEnabled()) {
@@ -41,6 +44,7 @@ export async function POST(req: Request) {
         callbackUrl: `${origin}/order/${order.ref}`,
         metadata: { order_ref: order.ref, phone: customer.phone },
       });
+      await attachPaystackReference(order.ref, tx.reference);
       return NextResponse.json({ ref: order.ref, order: { ...order, paystack: { reference: tx.reference } }, paymentUrl: tx.authorization_url });
     }
     return NextResponse.json({ ref: order.ref, order, paymentUrl: null });

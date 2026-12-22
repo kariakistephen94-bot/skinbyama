@@ -2,16 +2,16 @@
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 
-export function OrderStatus({ orderRef, total, hasPayment, firstName }: { orderRef: string; total: number; hasPayment: boolean; firstName: string }) {
-  const [status, setStatus] = useState("pending_payment");
+export function OrderStatus({ orderRef, total, hasPayment, firstName, initialStatus = "pending_payment" }: { orderRef: string; total: number; hasPayment: boolean; firstName: string; initialStatus?: string }) {
+  const [status, setStatus] = useState(initialStatus);
   const clear = useCart((s) => s.clear);
   useEffect(() => {
-    if (!hasPayment) return;
+    if (!hasPayment || initialStatus !== "pending_payment") return;
     fetch("/api/paystack/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: orderRef, total }) })
       .then((r) => r.json())
       .then((d) => d.status && setStatus(d.status))
       .catch(() => undefined);
-  }, [orderRef, hasPayment, total]);
+  }, [orderRef, hasPayment, total, initialStatus]);
   useEffect(() => {
     if (status === "paid") clear();
   }, [status, clear]);
@@ -19,6 +19,8 @@ export function OrderStatus({ orderRef, total, hasPayment, firstName }: { orderR
   const copy =
     status === "paid"
       ? { title: `Thank you, ${firstName}.`, body: "Your payment was successful and your order is confirmed. We'll be in touch when it's on its way." }
+      : status === "cancelled"
+        ? { title: "This order was cancelled.", body: "If you weren't expecting this, contact us and quote the reference above." }
       : status === "failed"
         ? { title: "Payment didn't go through.", body: "Nothing was charged. Please try again from your bag, or contact us and we'll help." }
         : hasPayment
