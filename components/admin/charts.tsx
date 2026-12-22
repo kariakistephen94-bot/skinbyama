@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { naira } from "@/lib/format";
 
-/* Single-series charts in the brand's metallic gold, validated ≥3:1 against the card surface. */
-const SERIES = "#d0a05a";
-const GRID = "rgba(243,233,217,0.08)";
+/* Single-series charts in the brand's metallic gold (a deeper gold in the light theme), ≥3:1 against the card surface. */
+const SERIES = "var(--color-series)";
+const GRID = "color-mix(in srgb, var(--color-espresso) 8%, transparent)";
 
 export function compactNaira(n: number) {
   if (n >= 1_000_000) return `₦${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}M`;
@@ -102,7 +102,7 @@ export function RevenueChart({ data, height = 260 }: { data: Point[]; height?: n
             {last && <circle cx={x(data.length - 1)} cy={y(last.value)} r={4} fill={SERIES} stroke="var(--color-cream)" strokeWidth={2} />}
             {h && hover !== null && (
               <g pointerEvents="none">
-                <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={pad.t + ih} stroke="rgba(243,233,217,0.35)" strokeWidth={1} />
+                <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={pad.t + ih} stroke="color-mix(in srgb, var(--color-espresso) 35%, transparent)" strokeWidth={1} />
                 <circle cx={x(hover)} cy={y(h.value)} r={5} fill={SERIES} stroke="var(--color-cream)" strokeWidth={2} />
               </g>
             )}

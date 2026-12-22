@@ -139,7 +139,7 @@ export function Hero() {
         id="hero"
         ref={stage}
         aria-label="Introduction"
-        className="relative h-[100svh] min-h-[640px] overflow-hidden bg-[#1a0f07] text-espresso"
+        className="stay-dark relative h-[100svh] min-h-[640px] overflow-hidden bg-[#1a0f07] text-espresso"
       >
         {/* Atmosphere */}
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_40%,#4a2c15_0%,#2a1709_45%,#140a04_100%)]" />

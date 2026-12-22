@@ -99,7 +99,7 @@ export function Orders() {
 
       <div className="border border-espresso/10 bg-cream">
         {/* Header (desktop) */}
-        <div className="hidden grid-cols-[190px_minmax(0,1.4fr)_minmax(0,1fr)_100px_140px_110px] gap-4 border-b border-espresso/10 px-5 py-3 text-[11px] tracking-[0.14em] text-clay uppercase md:grid">
+        <div className="hidden grid-cols-[minmax(0,150px)_minmax(0,1.4fr)_minmax(0,1fr)_76px_130px_100px] gap-4 border-b border-espresso/10 px-5 py-3 text-[11px] tracking-[0.14em] text-clay uppercase md:grid">
           <span>Order</span><span>Customer</span><span>Delivery</span><span>Date</span><span>Status</span><span className="text-right">Total</span>
         </div>
         {rows.length ? (
@@ -108,8 +108,8 @@ export function Orders() {
               const c = getCustomer(o.customerId);
               return (
                 <li key={o.ref}>
-                  <button onClick={() => open(o.ref)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-left text-[13px] transition-colors hover:bg-espresso/[0.03] sm:px-5 md:grid-cols-[190px_minmax(0,1.4fr)_minmax(0,1fr)_100px_140px_110px] md:items-center">
-                    <span className="text-espresso tabular-nums">{o.ref}</span>
+                  <button onClick={() => open(o.ref)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-left text-[13px] transition-colors hover:bg-espresso/[0.03] sm:px-5 md:grid-cols-[minmax(0,150px)_minmax(0,1.4fr)_minmax(0,1fr)_76px_130px_100px] md:items-center">
+                    <span className="break-all text-espresso tabular-nums">{o.ref}</span>
                     <span className="text-right text-espresso tabular-nums md:order-last">{naira(o.total)}</span>
                     <span className="truncate text-ink">{c?.name}</span>
                     <span className="text-right md:hidden"><StatusBadge status={status(o)} /></span>
@@ -183,7 +183,7 @@ function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: Or
         <ol className="grid grid-cols-4 gap-1" aria-label="Order progress">
           {steps.map((s, i) => (
             <li key={s} className="text-[11px] text-clay">
-              <span className={cn("mb-2 block h-1", i <= reached ? "bg-[#d0a05a]" : "bg-espresso/10")} />
+              <span className={cn("mb-2 block h-1", i <= reached ? "bg-series" : "bg-espresso/10")} />
               <span className={i <= reached ? "text-ink" : undefined}>{statusLabel[s]}</span>
             </li>
           ))}

@@ -10,6 +10,7 @@ import { QuickView } from "@/components/product/QuickView";
 import { StoreChrome } from "@/components/layout/StoreChrome";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { loadCatalog } from "@/lib/supabase/catalog";
+import { themeScript, THEME_COLORS } from "@/lib/theme";
 
 // Self-hosted (latin subset, variable weights) so builds never depend on fetching from Google Fonts.
 const cormorant = localFont({
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#1a0f07", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: THEME_COLORS.dark, viewportFit: "cover" };
 
 /** Shop pages are rebuilt at most every 5 minutes; dashboard edits refresh them straight away. */
 export const revalidate = 300;
@@ -46,7 +47,11 @@ export const revalidate = 300;
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const catalog = await loadCatalog();
   return (
-    <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
+    // The theme script sets data-theme on <html> before React hydrates.
+    <html lang="en" className={`${cormorant.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-dvh">
         <CatalogProvider snapshot={catalog}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cream focus:px-4 focus:py-2">

@@ -16,6 +16,7 @@
   /* Accent */
   --color-sand: #d6b98a;     /* champagne */
   --color-gold: #c39a5b;     /* metallic lines */
+  --color-series: #d0a05a;   /* chart series, ≥3:1 on surfaces */
 
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -32,6 +33,53 @@
 :root {
   color-scheme: dark;
 }
+
+/* ── Light theme ─────────────────────────────────────────────────────────
+   Same token names, inverted: night is the lightest surface, espresso the darkest ink.
+   Chosen with the switcher (components/ThemeToggle.tsx) and stored in localStorage. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-night: #fdf8f1;
+  --color-bone: #f6efe4;   /* page */
+  --color-cream: #fffbf5;  /* surface */
+  --color-linen: #efe5d6;  /* raised panel */
+  --color-umber: #e4d6c2;  /* highest surface / hover */
+  --color-espresso: #24160b; /* headings, primary fills */
+  --color-ink: #3a2818;      /* body copy */
+  --color-cocoa: #8a5a2c;    /* italic accents */
+  --color-clay: #74593f;     /* muted / eyebrow */
+  --color-sand: #8f6229;     /* accent */
+  --color-gold: #b48a4e;     /* lines */
+  --color-series: #a06d32;
+}
+
+/* Editorial "studio" blocks keep their dark look in both themes, like photography:
+   the hero, page and category banners, and anything painted with a category tone
+   (those tones are dark gradients set inline, some of them from the database). */
+:root[data-theme="light"] :is(.stay-dark, [style*="radial-gradient"]) {
+  color-scheme: dark;
+  --color-night: #110904;
+  --color-bone: #1a0f07;
+  --color-cream: #22150b;
+  --color-linen: #2c1b0e;
+  --color-umber: #3a2515;
+  --color-espresso: #f3e9d9;
+  --color-ink: #e6d9c4;
+  --color-cocoa: #d2b98f;
+  --color-clay: #a88b6a;
+  --color-sand: #d6b98a;
+  --color-gold: #c39a5b;
+  color: var(--color-ink);
+}
+
+/* Theme-specific artwork (e.g. the logo): show the version made for the background behind it.
+   These rules only ever hide, so each element keeps its own display value. */
+:root:not([data-theme="light"]) .on-light-only { display: none; }
+:root[data-theme="light"] .on-light-only:is(.stay-dark *, [style*="radial-gradient"] *) { display: none; }
+:root[data-theme="light"] .on-dark-only:not(:is(.stay-dark *, [style*="radial-gradient"] *)) { display: none; }
+/* By the chosen theme only, ignoring the backdrop (e.g. the switcher's own icon). */
+:root:not([data-theme="light"]) .in-light-theme { display: none; }
+:root[data-theme="light"] .in-dark-theme { display: none; }
 
 html,
 body {
@@ -52,7 +100,7 @@ html {
 body {
   background: var(--color-bone);
   color: var(--color-ink);
-  background-image: radial-gradient(120% 60% at 50% -10%, rgba(195, 154, 91, 0.05), transparent 60%);
+  background-image: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--color-gold) 6%, transparent), transparent 60%);
   font-family: var(--font-sans);
 }
 

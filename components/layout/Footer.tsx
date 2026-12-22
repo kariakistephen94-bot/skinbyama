@@ -34,7 +34,7 @@ export function Footer() {
         </FooterCol>
       </div>
       <div className="container-x overflow-hidden">
-        <Logo tone="light" className="mx-auto w-full max-w-[880px] opacity-70" />
+        <Logo className="mx-auto w-full max-w-[880px] opacity-70" />
       </div>
       <div className="container-x flex flex-col gap-2 border-t border-espresso/10 py-6 text-[12px] text-espresso/50 sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} Skin by Ama. All rights reserved.</p>

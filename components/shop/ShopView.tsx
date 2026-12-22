@@ -207,7 +207,7 @@ export function ShopView({ category }: { category?: Category }) {
                 <button onClick={() => setFiltersOpen(false)} aria-label="Close filters" className="p-2"><X size={22} strokeWidth={1.3} /></button>
               </div>
               {Filters}
-              <div className="fixed inset-x-0 bottom-0 bg-cream p-4 shadow-[0_-1px_0_rgba(243,233,217,0.08)]">
+              <div className="fixed inset-x-0 bottom-0 bg-cream p-4 shadow-[0_-1px_0_color-mix(in_srgb,var(--color-espresso)_8%,transparent)]">
                 <button onClick={() => setFiltersOpen(false)} className="btn-primary w-full">Show {list.length} products</button>
               </div>
             </motion.div>

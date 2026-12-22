@@ -13,6 +13,7 @@ import { brand } from "@/lib/catalog";
 import { cn, naira } from "@/lib/format";
 import { PackShot } from "@/components/product/PackShot";
 import type { CategorySlug } from "@/lib/types";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Header() {
   const categories = getCategories();
@@ -80,7 +81,9 @@ export function Header() {
         className={cn(
           "sticky top-0 z-40 transition-[background-color,box-shadow,color] duration-700 ease-[var(--ease-luxe)]",
           solid ? "bg-bone/85 shadow-[0_1px_0_rgba(195,154,91,0.14)] backdrop-blur-xl" : "bg-transparent",
-          overHero && "-mb-[76px]"
+          overHero && "-mb-[76px]",
+          // Over the (always dark) hero, use the dark palette so text and logo stay light.
+          dark && "stay-dark"
         )}
       >
         <div className="container-x grid h-[76px] grid-cols-[1fr_auto_1fr] items-center">
@@ -110,6 +113,7 @@ export function Header() {
             <Link href="/contact" className="link-underline mr-4 hidden py-1 text-[13px] uppercase tracking-[0.12em] lg:inline">
               Contact
             </Link>
+            <ThemeToggle className="p-2" />
             <button onClick={() => setSearch(true)} aria-label="Search" className="p-2 transition-opacity hover:opacity-60">
               <Search size={20} strokeWidth={1.4} />
             </button>
