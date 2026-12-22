@@ -28,7 +28,7 @@ export function ProductCard({ product, priority = false, className }: { product:
   return (
     <article className={cn("group relative", className)} data-priority={priority || undefined}>
       <div
-        className="relative aspect-[4/5] overflow-hidden transition-[transform,box-shadow] duration-700 ease-[var(--ease-luxe)] group-hover:-translate-y-1 group-hover:shadow-[0_40px_60px_-30px_rgba(0,0,0,0.8)]"
+        className="relative aspect-[4/5] overflow-hidden transition-[transform,box-shadow] duration-700 ease-[var(--ease-luxe)] group-hover:-translate-y-1 group-hover:shadow-[0_40px_60px_-30px_var(--shadow-deep)]"
         style={{ background: cat?.tone }}
       >
         <Link href={`/product/${product.slug}`} aria-label={product.name} className="absolute inset-0">

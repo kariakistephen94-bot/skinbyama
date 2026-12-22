@@ -53,33 +53,27 @@
   --color-series: #a06d32;
 }
 
-/* Editorial "studio" blocks keep their dark look in both themes, like photography:
-   the hero, page and category banners, and anything painted with a category tone
-   (those tones are dark gradients set inline, some of them from the database). */
-:root[data-theme="light"] :is(.stay-dark, [style*="radial-gradient"]) {
-  color-scheme: dark;
-  --color-night: #110904;
-  --color-bone: #1a0f07;
-  --color-cream: #22150b;
-  --color-linen: #2c1b0e;
-  --color-umber: #3a2515;
-  --color-espresso: #f3e9d9;
-  --color-ink: #e6d9c4;
-  --color-cocoa: #d2b98f;
-  --color-clay: #a88b6a;
-  --color-sand: #d6b98a;
-  --color-gold: #c39a5b;
-  color: var(--color-ink);
+/* Product "stages" — the soft spotlight behind products, banners and the hero.
+   Dark: a warm low-lit room. Light: a sunlit studio. */
+:root {
+  --stage: radial-gradient(110% 90% at 50% 32%, #4a2f1b 0%, #1d1108 80%);
+  --stage-hero: radial-gradient(120% 80% at 70% 40%, #4a2c15 0%, #2a1709 45%, #140a04 100%);
+  --shadow-deep: rgba(0, 0, 0, 0.75);
 }
+:root[data-theme="light"] {
+  --stage: radial-gradient(110% 90% at 50% 32%, #fffaf2 0%, #ecdfcb 82%);
+  --stage-hero: radial-gradient(120% 80% at 70% 40%, #fffaf3 0%, #f4e9da 45%, #e9dac4 100%);
+  --shadow-deep: rgba(92, 58, 26, 0.22);
+}
+.stage { background: var(--stage); }
+.stage-hero { background: var(--stage-hero); }
+/* Category tones are dark gradients set inline (some come from the database);
+   in the light theme every one of them becomes the light stage. */
+:root[data-theme="light"] [style*="radial-gradient"] { background: var(--stage) !important; }
 
-/* Theme-specific artwork (e.g. the logo): show the version made for the background behind it.
-   These rules only ever hide, so each element keeps its own display value. */
-:root:not([data-theme="light"]) .on-light-only { display: none; }
-:root[data-theme="light"] .on-light-only:is(.stay-dark *, [style*="radial-gradient"] *) { display: none; }
-:root[data-theme="light"] .on-dark-only:not(:is(.stay-dark *, [style*="radial-gradient"] *)) { display: none; }
-/* By the chosen theme only, ignoring the backdrop (e.g. the switcher's own icon). */
-:root:not([data-theme="light"]) .in-light-theme { display: none; }
-:root[data-theme="light"] .in-dark-theme { display: none; }
+/* Theme-specific artwork (logo, switcher icon). These rules only hide, so elements keep their display. */
+:root:not([data-theme="light"]) :is(.on-light-only, .in-light-theme) { display: none; }
+:root[data-theme="light"] :is(.on-dark-only, .in-dark-theme) { display: none; }
 
 html,
 body {

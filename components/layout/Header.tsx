@@ -81,9 +81,7 @@ export function Header() {
         className={cn(
           "sticky top-0 z-40 transition-[background-color,box-shadow,color] duration-700 ease-[var(--ease-luxe)]",
           solid ? "bg-bone/85 shadow-[0_1px_0_rgba(195,154,91,0.14)] backdrop-blur-xl" : "bg-transparent",
-          overHero && "-mb-[76px]",
-          // Over the (always dark) hero, use the dark palette so text and logo stay light.
-          dark && "stay-dark"
+          overHero && "-mb-[76px]"
         )}
       >
         <div className="container-x grid h-[76px] grid-cols-[1fr_auto_1fr] items-center">
@@ -147,7 +145,7 @@ export function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-0 top-full hidden border-t border-espresso/10 bg-cream shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)] lg:block"
+              className="absolute inset-x-0 top-full hidden border-t border-espresso/10 bg-cream shadow-[0_40px_80px_-30px_var(--shadow-deep)] lg:block"
             >
               <div className="container-x grid grid-cols-[1fr_1.1fr_1fr] gap-12 py-12">
                 <div>

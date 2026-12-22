@@ -63,7 +63,7 @@ export function Ritual() {
                     <span className="text-[11px] tracking-[0.24em] text-sand">{r.step}</span>
                     <span className="text-[11px] tracking-[0.2em] text-espresso/50 uppercase">{getCategory(p.category)?.name}</span>
                   </div>
-                  <div className="relative my-8 grid aspect-square place-items-center overflow-hidden rounded-t-full bg-[radial-gradient(100%_90%_at_50%_30%,#4a2f1b_0%,#22150b_85%)]">
+                  <div className="relative my-8 grid aspect-square place-items-center overflow-hidden rounded-t-full stage">
                     <PackShot form={p.form} color={p.color} accent={p.accent} label={p.name} className="h-[80%] w-auto transition-transform duration-[1.2s] ease-[var(--ease-luxe)] group-hover:-translate-y-2 group-hover:scale-105" />
                   </div>
                   <h3 className="display text-[44px] !text-espresso">{r.verb}</h3>
@@ -91,7 +91,7 @@ export function SignatureScent() {
   return (
     <section className="container-x py-24 lg:py-36">
       <Reveal className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
-        <div data-reveal className="relative aspect-[4/5] overflow-hidden bg-[radial-gradient(110%_90%_at_50%_35%,#4f3019_0%,#1d1108_80%)] sm:aspect-[5/5]">
+        <div data-reveal className="relative aspect-[4/5] overflow-hidden stage sm:aspect-[5/5]">
           <div className="absolute left-1/2 top-[10%] h-[80%] w-[70%] -translate-x-1/2 rounded-t-full border border-gold/25 bg-espresso/[0.03]" />
           <div className="absolute inset-[8%]">
             <PackShot form={p.form} color={p.color} accent={p.accent} label={p.name} className="h-full w-full" />

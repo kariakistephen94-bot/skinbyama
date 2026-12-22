@@ -23,6 +23,7 @@ import {
 } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { useTheme } from "@/lib/use-theme";
 
 const GOLD = "#d4b07a";
 const SAND = "#d8c3a0";
@@ -69,10 +70,11 @@ function useCanvasTexture(draw: (g: CanvasRenderingContext2D, w: number, h: numb
 /* ───────────────────────────── objects ───────────────────────────── */
 
 function Wordmark({ progress }: { progress: React.MutableRefObject<number> }) {
+  const light = useTheme() === "light";
   const tex = useCanvasTexture(
     (g, w, h) => {
       const f = displayFamily();
-      g.fillStyle = SAND;
+      g.fillStyle = light ? "#8f6a40" : SAND;
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.font = `300 ${h * 0.82}px ${f}`;
@@ -80,7 +82,7 @@ function Wordmark({ progress }: { progress: React.MutableRefObject<number> }) {
     },
     2048,
     820,
-    []
+    [light]
   );
   const ref = useRef<THREE.Mesh>(null);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
@@ -105,28 +107,31 @@ function Wordmark({ progress }: { progress: React.MutableRefObject<number> }) {
 }
 
 function Glow() {
+  // Dark: an additive warm glow. Light: a soft amber halo painted normally (additive vanishes on cream).
+  const light = useTheme() === "light";
   const tex = useCanvasTexture(
     (g, w, h) => {
       const grd = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-      grd.addColorStop(0, "rgba(232,190,130,0.55)");
-      grd.addColorStop(0.35, "rgba(160,100,50,0.18)");
+      grd.addColorStop(0, light ? "rgba(226,178,112,0.35)" : "rgba(232,190,130,0.55)");
+      grd.addColorStop(0.35, light ? "rgba(226,178,112,0.12)" : "rgba(160,100,50,0.18)");
       grd.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = grd;
       g.fillRect(0, 0, w, h);
     },
     512,
     512,
-    []
+    [light]
   );
   return (
     <mesh position={[0, 0, -2]}>
       <planeGeometry args={[9, 9]} />
-      <meshBasicMaterial map={tex} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <meshBasicMaterial key={light ? "l" : "d"} map={tex} transparent depthWrite={false} blending={light ? THREE.NormalBlending : THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
   );
 }
 
 function Flacon({ quality }: { quality: "high" | "low" }) {
+  const light = useTheme() === "light";
   const label = useCanvasTexture(
     (g, w, h) => {
       const f = displayFamily();
@@ -166,7 +171,7 @@ function Flacon({ quality }: { quality: "high" | "low" }) {
           attenuationDistance={2.4}
           attenuationColor="#f3d6a8"
           color="#fffaf2"
-          background={new THREE.Color("#1d1109")}
+          background={new THREE.Color(light ? "#efe2cf" : "#1d1109")}
         />
       </RoundedBox>
       {/* amber juice */}
@@ -276,6 +281,7 @@ function Rig({ progress, reduced, interactive, quality }: { progress: React.Muta
   const bottle = useRef<THREE.Group>(null);
   const world = useRef<THREE.Group>(null);
   const key = useRef<THREE.SpotLight>(null);
+  const light = useTheme() === "light";
   const { size, pointer, camera } = useThree();
   const mobile = size.width < 768;
   const t0 = useRef<number | null>(null);
@@ -328,7 +334,7 @@ function Rig({ progress, reduced, interactive, quality }: { progress: React.Muta
       <group ref={world}>
         <Glow />
         <Wordmark progress={progress} />
-        <Sparkles count={mobile ? 40 : 90} scale={[12, 7, 6]} size={2.2} speed={reduced ? 0 : 0.25} opacity={0.55} color="#e9cf9f" noise={0.6} />
+        <Sparkles count={mobile ? 40 : 90} scale={[12, 7, 6]} size={2.2} speed={reduced ? 0 : 0.25} opacity={0.55} color={light ? "#b98a52" : "#e9cf9f"} noise={0.6} />
         <group ref={bottle} position={[mobile ? 0 : 1.9, -3, 0]} scale={0.5}>
           <Orbits progress={progress} />
           <Droplets reduced={reduced} />

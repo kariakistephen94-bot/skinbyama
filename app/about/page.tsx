@@ -47,7 +47,7 @@ export default function AboutPage() {
       </section>
       <section className="container-x py-24 lg:py-32">
         <Reveal className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1.2fr]">
-          <div data-reveal className="flex h-[360px] items-end justify-center gap-2 bg-[radial-gradient(110%_90%_at_50%_30%,#4a2f1b_0%,#1d1108_80%)] px-6">
+          <div data-reveal className="flex h-[360px] items-end justify-center gap-2 stage px-6">
             <PackShot form="bar" color="#3A302A" accent="#D8C3A0" label="Black Clay" className="h-[60%] w-auto" />
             <PackShot form="pump" color="#E9CFA6" accent="#3B2410" label="Golden Hour" className="h-[88%] w-auto" />
             <PackShot form="flacon" color="#C9A26B" accent="#3B2410" label="Ama Parfum" className="h-[78%] w-auto" />

@@ -220,7 +220,7 @@ export function Products() {
       <button
         onClick={() => setAdding(true)}
         aria-label="Add product"
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-30 grid h-14 w-14 place-items-center rounded-full bg-sand text-night shadow-[0_10px_30px_-8px_rgba(0,0,0,0.7)] transition-transform active:scale-90 lg:hidden"
+        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-30 grid h-14 w-14 place-items-center rounded-full bg-sand text-night shadow-[0_10px_30px_-8px_var(--shadow-deep)] transition-transform active:scale-90 lg:hidden"
       >
         <Plus size={24} strokeWidth={2} />
       </button>

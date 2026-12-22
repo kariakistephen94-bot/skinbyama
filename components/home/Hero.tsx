@@ -139,10 +139,10 @@ export function Hero() {
         id="hero"
         ref={stage}
         aria-label="Introduction"
-        className="stay-dark relative h-[100svh] min-h-[640px] overflow-hidden bg-[#1a0f07] text-espresso"
+        className="relative h-[100svh] min-h-[640px] overflow-hidden bg-bone text-espresso"
       >
         {/* Atmosphere */}
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_40%,#4a2c15_0%,#2a1709_45%,#140a04_100%)]" />
+        <div aria-hidden className="stage-hero absolute inset-0" />
         <div aria-hidden className="grain absolute inset-0" />
 
         {/* 3D */}
@@ -160,7 +160,7 @@ export function Hero() {
         </div>
 
         {/* Bottom vignette keeps copy readable on small screens */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[#140a04] via-[#140a04]/70 to-transparent md:h-[40%] md:from-[#140a04]/80" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-bone via-bone/70 to-transparent md:h-[40%] md:from-bone/80" />
 
         {/* Chapters */}
         <div className="pointer-events-none absolute inset-0 pt-[110px]">
@@ -269,7 +269,7 @@ export function Hero() {
         </div>
 
         {/* Opening curtain */}
-        <div data-curtain aria-hidden className="pointer-events-none absolute inset-0 z-20 origin-top bg-[#140a04]" />
+        <div data-curtain aria-hidden className="pointer-events-none absolute inset-0 z-20 origin-top bg-bone" />
       </section>
     </div>
   );
