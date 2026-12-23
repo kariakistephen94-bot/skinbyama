@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { AdminLink as Link } from "./AdminLink";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Mail, Phone, MapPin } from "lucide-react";
 import { countsAsSale, type AdminCustomer, type AdminOrder } from "@/lib/admin/shared";

@@ -1,7 +1,7 @@
 import "server-only";
 import { brand } from "./catalog";
 import { naira } from "./format";
-import { siteUrl } from "./hosts";
+import { adminHref, adminUrl, siteUrl } from "./hosts";
 import type { Order } from "./orders";
 
 /**
@@ -94,7 +94,7 @@ function notifyStore(o: Order, paid: boolean) {
     ...layout(o, {
       title: paid ? "An order has been paid" : "New order, awaiting payment",
       intro: `${c.firstName} ${c.lastName}, ${c.phone}, ${c.email}.${c.notes ? ` Notes: ${c.notes}` : ""} ${paid ? "It's ready to pack and ship." : "Contact them with payment details."}`,
-      button: { label: "Open in the dashboard", href: `${process.env.NEXT_PUBLIC_ADMIN_URL?.replace(/\/+$/, "") || siteUrl}/admin/orders?open=${o.ref}` },
+      button: { label: "Open in the dashboard", href: `${adminUrl || siteUrl}${adminHref(`/admin/orders?open=${o.ref}`, Boolean(adminUrl))}` },
     }),
     key: `store-${paid ? "paid" : "placed"}/${o.ref}`,
   });

@@ -1,43 +1,51 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { adminUrl, isAdminHost } from "@/lib/hosts";
+import { adminHref, adminUrl, dropAdminPrefix, isAdminHost } from "@/lib/hosts";
 import { supabaseAnonKey, supabaseEnabled, supabaseUrl } from "@/lib/supabase/config";
 
-/**
- * Keeps the shop and the dashboard on their own hosts: the admin subdomain only serves /admin, and
- * /admin on the shop's host goes to the admin subdomain once NEXT_PUBLIC_ADMIN_URL is set.
- */
-function hostRedirect(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const host = request.headers.get("host");
-  const onAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
-
-  if (isAdminHost(host)) {
-    if (onAdminPath) return null;
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-  return onAdminPath && adminUrl ? NextResponse.redirect(`${adminUrl}${pathname}${search}`) : null;
-}
+/** Dashboard pages, by their address on the admin subdomain. Add new top-level pages here. */
+const PAGES = ["", "orders", "products", "customers", "inbox", "settings", "login"];
 
 /**
- * Routes each host to its part of the app, then keeps the admin's Supabase session fresh and sends
- * signed-out visitors to /admin/login. The session part does nothing in demo mode (no Supabase configured).
+ * The admin subdomain shows the dashboard without /admin in the address: admin.skinbyama.com/orders is
+ * the app's /admin/orders. On the shop's own host the dashboard is at /admin, until NEXT_PUBLIC_ADMIN_URL
+ * is set; then /admin goes to the subdomain.
+ * After that, this keeps the admin's Supabase session fresh and sends signed-out visitors to the
+ * login page (not in demo mode, when Supabase isn't configured).
  */
 export async function middleware(request: NextRequest) {
-  const redirect = hostRedirect(request);
-  if (redirect) return redirect;
-  if (!supabaseEnabled) return NextResponse.next();
+  const { pathname, search } = request.nextUrl;
+  const onAdminHost = isAdminHost(request.headers.get("host"));
+  const hasPrefix = pathname === "/admin" || pathname.startsWith("/admin/");
+  /** Redirects to a dashboard page, given as an /admin/… path. */
+  const go = (page: string, query = "") => {
+    const url = request.nextUrl.clone();
+    url.pathname = adminHref(page, onAdminHost);
+    url.search = query;
+    return NextResponse.redirect(url);
+  };
 
-  let response = NextResponse.next({ request });
+  if (onAdminHost) {
+    if (hasPrefix) return go(pathname, search); // older links
+    if (!PAGES.includes(pathname.split("/")[1])) return go("/admin");
+  } else if (adminUrl) return NextResponse.redirect(`${adminUrl}${dropAdminPrefix(pathname)}${search}`);
+
+  const page = hasPrefix ? pathname : `/admin${pathname === "/" ? "" : pathname}`;
+  const show = () => {
+    if (!onAdminHost) return NextResponse.next({ request });
+    const url = request.nextUrl.clone();
+    url.pathname = page;
+    return NextResponse.rewrite(url, { request });
+  };
+  if (!supabaseEnabled) return show();
+
+  let response = show();
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = show();
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
@@ -46,20 +54,9 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-  const onLogin = pathname === "/admin/login";
-  if (!user && !onLogin) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
-    url.search = pathname === "/admin" ? "" : `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
-    return NextResponse.redirect(url);
-  }
-  if (user && onLogin) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
+  const onLogin = page === "/admin/login";
+  if (!user && !onLogin) return go("/admin/login", page === "/admin" ? "" : `?next=${encodeURIComponent(pathname + search)}`);
+  if (user && onLogin) return go("/admin");
   return response;
 }
 

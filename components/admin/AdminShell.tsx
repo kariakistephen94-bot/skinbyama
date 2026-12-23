@@ -1,6 +1,4 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, ShoppingBag, Package, Users, ExternalLink, FlaskConical, Store, MoreHorizontal, Settings, CreditCard, AlertTriangle, ChevronRight, PackagePlus, Inbox } from "lucide-react";
@@ -9,6 +7,7 @@ import { cn } from "@/lib/format";
 import { storeHref } from "@/lib/hosts";
 import { LOW_STOCK } from "@/lib/admin/shared";
 import { useAdminData } from "./AdminData";
+import { AdminLink as Link, useAdminPathname } from "./AdminLink";
 import { SignOutButton } from "./SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -24,7 +23,7 @@ const sidebarExtra = [
 ];
 
 function NavLinks() {
-  const pathname = usePathname();
+  const pathname = useAdminPathname();
   const { messages } = useAdminData();
   const unread = messages.filter((m) => !m.handled).length;
   return (
@@ -80,7 +79,7 @@ function LiveNote() {
 
 /** App-style bottom tab bar for phones and tablets, with a "More" sheet. */
 function TabBar() {
-  const pathname = usePathname();
+  const pathname = useAdminPathname();
   const { orders, stock, messages, mode } = useAdminData();
   const toShip = orders.filter((o) => o.status === "processing" || o.status === "pending_payment").length;
   const awaiting = orders.filter((o) => o.status === "pending_payment").length;
@@ -133,7 +132,7 @@ function TabBar() {
                   { href: "/admin/products?stock=low", label: "Low stock", note: `${lowStock} sizes under ${LOW_STOCK}`, Icon: AlertTriangle },
                   { href: "/admin/inbox", label: "Inbox", note: unread ? `${unread} new ${unread === 1 ? "message" : "messages"}` : "Messages and sign-ups", Icon: Inbox },
                   { href: "/admin/settings", label: "Store settings", note: "Delivery, payments, contact", Icon: Settings },
-                  { href: "/", label: "View store", note: "Open the shop", Icon: Store },
+                  { href: storeHref("/"), label: "View store", note: "Open the shop", Icon: Store },
                 ].map(({ href, label, note, Icon }) => (
                   <li key={href} className="border-b border-espresso/[0.07] last:border-0">
                     <Link href={href} onClick={() => setMore(false)} className="flex items-center gap-3.5 px-4 py-3.5 active:bg-espresso/[0.05]">

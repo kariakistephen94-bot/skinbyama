@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { adminHref, isAdminHost } from "@/lib/hosts";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminDataProvider } from "@/components/admin/AdminData";
 import { NoAccess } from "@/components/admin/NoAccess";
@@ -18,7 +20,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     );
 
   const who = await currentAdmin();
-  if (!who) redirect("/admin/login");
+  if (!who) redirect(adminHref("/admin/login", isAdminHost((await headers()).get("host"))));
   if (!who.isAdmin) return <NoAccess email={who.email} />;
   const live = await loadLiveData({ email: who.email });
   return (

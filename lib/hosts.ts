@@ -12,3 +12,13 @@ export const isAdminHost = (host: string | null) => Boolean(host?.toLowerCase().
 
 /** Link from the dashboard to a shop page: absolute, because the dashboard has its own host. */
 export const storeHref = (path: string) => `${siteUrl}${path}`;
+
+/**
+ * Dashboard pages live under /admin in the app. On the admin subdomain that prefix is dropped from
+ * the address (admin.skinbyama.com/orders); middleware.ts maps it back.
+ */
+export const dropAdminPrefix = (href: string) => {
+  const rest = href.replace(/^\/admin(?=[/?#]|$)/, "");
+  return rest.startsWith("/") ? rest : `/${rest}`;
+};
+export const adminHref = (href: string, onAdminHost: boolean) => (onAdminHost && href.startsWith("/") ? dropAdminPrefix(href) : href);

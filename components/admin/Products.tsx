@@ -1,6 +1,6 @@
 "use client";
 import { storeHref } from "@/lib/hosts";
-import Link from "next/link";
+import { AdminLink as Link, useAdminHref } from "./AdminLink";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { EyeOff, ExternalLink, Minus, Pencil, Plus } from "lucide-react";
@@ -38,6 +38,7 @@ export function Products() {
     if (live) setLevels({});
   }, [live, demo.stock]);
   const router = useRouter();
+  const adminHref = useAdminHref();
   const adding = params.get("new") === "1";
   const editId = params.get("edit");
   const setParam = (k: "new" | "edit", v: string | null) => {
@@ -45,7 +46,7 @@ export function Products() {
     sp.delete("new");
     sp.delete("edit");
     if (v) sp.set(k, v);
-    router.replace(`/admin/products${sp.toString() ? `?${sp}` : ""}`, { scroll: false });
+    router.replace(adminHref(`/admin/products${sp.toString() ? `?${sp}` : ""}`), { scroll: false });
   };
   const setAdding = (on: boolean) => setParam("new", on ? "1" : null);
   const allDrafts = useDrafts((s) => s.drafts);

@@ -108,7 +108,8 @@ If the database is empty or can't be reached, the shop falls back to the built-i
 ## Admin dashboard
 
 The dashboard has its own address: `admin.skinbyama.com` in production, `admin.localhost:3100` locally. It is the same app and
-the same deployment as the shop; `middleware.ts` sends each host to its part. To set it up in production:
+the same deployment as the shop; `middleware.ts` sends each host to its part. On that address the pages have no `/admin` in them
+(`admin.skinbyama.com/orders`, `/login`); older `/admin/…` links redirect. To set it up in production:
 
 1. Vercel → Project → Settings → Domains: add `admin.skinbyama.com`, and add the DNS record Vercel shows.
 2. Once it opens, set `NEXT_PUBLIC_ADMIN_URL=https://admin.skinbyama.com` for the Production environment (and check that

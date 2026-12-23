@@ -1,12 +1,12 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
 import { useUI } from "@/lib/ui";
 
 export function Toaster() {
   const toast = useUI((s) => s.toast);
-  const admin = usePathname()?.startsWith("/admin");
+  const admin = useSelectedLayoutSegment() === "admin";
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => useUI.setState({ toast: null }), 3200);

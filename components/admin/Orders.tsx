@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Mail, Phone, MapPin } from "lucide-react";
 import { statusLabel, type AdminOrder as DemoOrder, type OrderStatus } from "@/lib/admin/shared";
 import { setOrderStatus } from "@/app/admin/actions";
 import { useAdminData } from "./AdminData";
+import { useAdminHref } from "./AdminLink";
 import { naira, cn } from "@/lib/format";
 import { useUI } from "@/lib/ui";
 import { PageTitle } from "./AdminShell";
@@ -30,6 +31,7 @@ export function Orders() {
   const { getCustomer, mode } = demo;
   const params = useSearchParams();
   const router = useRouter();
+  const adminHref = useAdminHref();
   const notify = useUI((s) => s.notify);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>((params.get("status") as OrderStatus) ?? "all");
@@ -70,7 +72,7 @@ export function Orders() {
     const sp = new URLSearchParams(params.toString());
     if (ref) sp.set("open", ref);
     else sp.delete("open");
-    router.replace(`/admin/orders${sp.toString() ? `?${sp}` : ""}`, { scroll: false });
+    router.replace(adminHref(`/admin/orders${sp.toString() ? `?${sp}` : ""}`), { scroll: false });
   };
   const current = openRef ? demo.orders.find((o) => o.ref === openRef) : undefined;
 

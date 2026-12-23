@@ -1,9 +1,11 @@
 "use client";
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
 
-/** Renders the storefront's header, footer and overlays everywhere except the admin area. */
+/**
+ * Renders the storefront's header, footer and overlays everywhere except the admin area. It goes by the
+ * route, not the address: on the admin subdomain the address has no /admin in it.
+ */
 export function StoreChrome({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
+  if (useSelectedLayoutSegment() === "admin") return null;
   return <>{children}</>;
 }
