@@ -8,7 +8,7 @@ import { ArrowRight, Search, X } from "lucide-react";
 import { useUI } from "@/lib/ui";
 import { getByTag, getCategories, getCategory, searchProducts, fromPrice } from "@/lib/commerce";
 import { naira } from "@/lib/format";
-import { PackShot } from "@/components/product/PackShot";
+import { ProductThumb } from "@/components/product/ProductCard";
 
 export function SearchOverlay() {
   const { searchOpen, setSearch } = useUI();
@@ -111,8 +111,8 @@ export function SearchOverlay() {
                 {list.map((p) => (
                   <li key={p.id}>
                     <Link href={`/product/${p.slug}`} onClick={() => setSearch(false)} className="group block">
-                      <div className="grid aspect-[4/5] place-items-center overflow-hidden" style={{ background: getCategory(p.category)?.tone }}>
-                        <PackShot form={p.form} color={p.color} accent={p.accent} label={p.name} className="h-[88%] w-auto transition-transform duration-700 ease-[var(--ease-luxe)] group-hover:scale-105" />
+                      <div className="relative grid aspect-[4/5] place-items-center overflow-hidden" style={{ background: getCategory(p.category)?.tone }}>
+                        <ProductThumb product={p} sizes="25vw" className="h-[88%] w-auto transition-transform duration-700 ease-[var(--ease-luxe)] group-hover:scale-105" />
                       </div>
                       <p className="mt-3 text-[14px] text-espresso">{p.name}</p>
                       <p className="text-[13px] text-clay">{naira(fromPrice(p))}</p>

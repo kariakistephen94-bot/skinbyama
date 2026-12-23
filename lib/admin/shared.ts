@@ -21,6 +21,8 @@ export interface AdminOrder {
   createdAt: string; // ISO
   status: OrderStatus;
   customerId: string;
+  /** Who this order is for, as typed at checkout (the customer record keeps only the latest details). */
+  recipient?: { name: string; phone: string };
   lines: AdminLine[];
   subtotal: number;
   shipping: number;

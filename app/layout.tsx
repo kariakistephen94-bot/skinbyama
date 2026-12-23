@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/hosts";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -31,7 +32,7 @@ const manrope = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl || "http://localhost:3000"),
   title: { default: "Skin by Ama — Body care & fragrance from Lagos", template: "%s · Skin by Ama" },
   description:
     "Lotions, body creams, soaps, perfumes, body mists and more from Skin by Ama, a body care and fragrance house in Lagos. Shop direct, with delivery across Nigeria.",

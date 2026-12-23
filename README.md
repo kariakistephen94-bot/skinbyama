@@ -6,7 +6,7 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GSAP + S
 
 ```bash
 npm install
-npm run dev          # http://localhost:3100 (or $PORT)
+npm run dev          # shop: http://localhost:3100, dashboard: http://admin.localhost:3100
 npm run build && npm start
 ```
 
@@ -33,6 +33,22 @@ Copy `.env.example` to `.env.local` and set `PAYSTACK_SECRET_KEY` (use `sk_test_
 - Checkout posts to `/api/orders`, which **re-prices the bag on the server** from the catalogue, saves the order, and starts a Paystack transaction.
 - The customer pays on Paystack's hosted page and returns to `/order/[ref]`, which verifies the payment server-side (amount + currency checked) before marking it paid.
 - With no key set, checkout clearly says online payment isn't enabled, saves the order as `pending_payment`, and tells the customer you'll contact them — nothing is charged.
+
+## Order emails and receipts
+
+Emails go through [Resend](https://resend.com) (`lib/email.ts`). To turn them on:
+
+1. In Resend, add your domain under Domains and create the DNS records it shows.
+2. Create an API key and set `RESEND_API_KEY`, and `EMAIL_FROM` to an address on that domain (see `.env.example`), locally and in Vercel.
+3. Optional: set `ORDER_NOTIFY_EMAIL` to be told about orders yourself.
+
+| When | Shopper gets |
+| --- | --- |
+| Order placed while Paystack is off | "We've received your order" |
+| Payment confirmed by Paystack, or "Mark as paid" in the dashboard | "Payment confirmed", with a link to the receipt |
+
+With Paystack on, nothing is sent until the payment succeeds. A failed email is logged (`[email]`) and never blocks an order.
+Paid orders have a **Download receipt** button on `/order/[ref]` (a PDF made by `lib/receipt.ts`). Both need Supabase connected, except the first email.
 
 ## Backend (Supabase)
 
@@ -90,6 +106,13 @@ All product reads still go through `lib/commerce.ts`. The root layout loads the 
 If the database is empty or can't be reached, the shop falls back to the built-in catalogue.
 
 ## Admin dashboard
+
+The dashboard has its own address: `admin.skinbyama.com` in production, `admin.localhost:3100` locally. It is the same app and
+the same deployment as the shop; `middleware.ts` sends each host to its part. To set it up in production:
+
+1. Vercel → Project → Settings → Domains: add `admin.skinbyama.com`, and add the DNS record Vercel shows.
+2. Once it opens, set `NEXT_PUBLIC_ADMIN_URL=https://admin.skinbyama.com` for the Production environment (and check that
+   `NEXT_PUBLIC_SITE_URL` is the shop's address), then redeploy. From then on `/admin` on the shop redirects there.
 
 `/admin`: overview (revenue, orders, average order, new customers, sales by category, payment mix, delivery zones, recent orders, low stock), orders (search, filters, detail, status changes), products (add, edit, photos, hide from the shop, delete, stock per size), customers (spend, order history), inbox (contact messages and newsletter sign-ups, CSV export) and settings (contact details, delivery fees, free-delivery threshold).
 

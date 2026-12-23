@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       ? [{ protocol: supabaseHost.protocol.replace(":", "") as "http" | "https", hostname: supabaseHost.hostname, port: supabaseHost.port, pathname: "/storage/v1/object/public/**" }]
       : [],
   },
+  // Files the receipt PDF reads at run time.
+  outputFileTracingIncludes: { "/order/[ref]/receipt": ["./lib/receipt-fonts/*.ttf", "./public/brand/logo-ink.png"] },
   experimental: { optimizePackageImports: ["lucide-react"] },
 };
 export default nextConfig;

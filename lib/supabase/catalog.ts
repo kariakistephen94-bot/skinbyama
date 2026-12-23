@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { applyCatalog, type BrandSettings, type CatalogSnapshot } from "@/lib/catalog-store";
 import { supabaseEnabled } from "./config";
 import { publicSupabase } from "./server";
-import { toBundle, toCategory, toProduct, type BundleRow, type CategoryRow, type ProductRow } from "./rows";
+import { toBundle, toCategory, toShopProduct, type BundleRow, type CategoryRow, type ProductRow } from "./rows";
 
 /** Cache tag for everything the shop shows. Dashboard edits revalidate it. */
 export const CATALOG_TAG = "catalog";
@@ -25,13 +25,13 @@ async function fetchSnapshot(): Promise<CatalogSnapshot | null> {
   }
   return {
     categories: (cats.data as CategoryRow[]).map(toCategory),
-    products: (prods.data as ProductRow[]).map(toProduct).filter((p) => p.variants.length > 0),
+    products: (prods.data as ProductRow[]).map(toShopProduct).filter((p) => p.variants.length > 0),
     bundles: (bunds.data as BundleRow[]).map(toBundle),
     brand: (settings.data?.brand ?? {}) as BrandSettings,
   };
 }
 
-const cachedSnapshot = unstable_cache(fetchSnapshot, ["catalog-snapshot-v1"], { tags: [CATALOG_TAG], revalidate: 300 });
+const cachedSnapshot = unstable_cache(fetchSnapshot, ["catalog-snapshot-v2"], { tags: [CATALOG_TAG], revalidate: 300 });
 
 /**
  * Loads the live catalogue (cached; dashboard edits refresh it) and applies it for this server

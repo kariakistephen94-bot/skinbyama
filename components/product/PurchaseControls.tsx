@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Check, Minus, Plus } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useCart } from "@/lib/cart";
+import { defaultVariant } from "@/lib/commerce";
 import { cn, naira } from "@/lib/format";
 
 export function QuantityStepper({ value, onChange, className }: { value: number; onChange: (n: number) => void; className?: string }) {
@@ -22,11 +23,13 @@ export function QuantityStepper({ value, onChange, className }: { value: number;
 }
 
 export function PurchaseControls({ product, onAdded, compact = false }: { product: Product; onAdded?: () => void; compact?: boolean }) {
-  const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [variantId, setVariantId] = useState(defaultVariant(product).id);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const add = useCart((s) => s.add);
   const variant = product.variants.find((v) => v.id === variantId)!;
+
+  const available = product.inStock && !variant.soldOut;
 
   function handleAdd() {
     add(product.id, variantId, qty);
@@ -51,7 +54,7 @@ export function PurchaseControls({ product, onAdded, compact = false }: { produc
                 )}
               >
                 <input type="radio" name={`variant-${product.id}`} value={v.id} checked={v.id === variantId} onChange={() => setVariantId(v.id)} className="sr-only" />
-                {v.label} <span className="opacity-60">· {naira(v.price)}</span>
+                {v.label} <span className="opacity-60">· {v.soldOut ? "Sold out" : naira(v.price)}</span>
               </label>
             ))}
           </div>
@@ -61,7 +64,7 @@ export function PurchaseControls({ product, onAdded, compact = false }: { produc
 
       <div className="mt-6 flex gap-3">
         <QuantityStepper value={qty} onChange={setQty} />
-        <button onClick={handleAdd} disabled={!product.inStock} className="btn-primary flex-1">
+        <button onClick={handleAdd} disabled={!available} className="btn-primary flex-1">
           <AnimatePresence mode="wait" initial={false}>
             {added ? (
               <motion.span key="ok" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} className="flex items-center gap-2">
@@ -69,13 +72,13 @@ export function PurchaseControls({ product, onAdded, compact = false }: { produc
               </motion.span>
             ) : (
               <motion.span key="add" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }}>
-                {product.inStock ? "Add to bag" : "Sold out"}
+                {available ? "Add to bag" : "Sold out"}
               </motion.span>
             )}
           </AnimatePresence>
         </button>
       </div>
-      {!product.inStock && <p className="mt-3 text-[13px] text-clay">This item is currently out of stock. Contact us to be notified when it returns.</p>}
+      {!available && <p className="mt-3 text-[13px] text-clay">This {product.inStock ? "size" : "item"} is currently out of stock. Contact us to be notified when it returns.</p>}
     </div>
   );
 }

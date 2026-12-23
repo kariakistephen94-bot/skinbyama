@@ -1,9 +1,10 @@
+import { siteUrl } from "@/lib/hosts";
 import type { MetadataRoute } from "next";
 import { getCategories, getProducts } from "@/lib/commerce";
 import { loadCatalog } from "@/lib/supabase/catalog";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await loadCatalog();
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const base = siteUrl || "http://localhost:3000";
   return [
     ...["", "/shop", "/about", "/contact", "/faq", "/shipping"].map((p) => ({ url: `${base}${p}` })),
     ...getCategories().map((c) => ({ url: `${base}/shop/${c.slug}` })),

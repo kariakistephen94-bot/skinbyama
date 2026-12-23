@@ -8,7 +8,7 @@ import { useCart, useCartSummary } from "@/lib/cart";
 import { brand } from "@/lib/catalog";
 import { getCategory } from "@/lib/commerce";
 import { cn, naira } from "@/lib/format";
-import { PackShot } from "@/components/product/PackShot";
+import { ProductThumb } from "@/components/product/ProductCard";
 import { QuantityStepper } from "@/components/product/PurchaseControls";
 
 const states = ["Lagos","Abia","Abuja (FCT)","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
@@ -119,8 +119,8 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
             <ul className="divide-y divide-espresso/10">
               {items.map((i) => (
                 <li key={`${i.productId}:${i.variantId}`} className="flex gap-4 py-4">
-                  <div className="grid h-20 w-16 shrink-0 place-items-center" style={{ background: getCategory(i.product.category)?.tone }}>
-                    <PackShot form={i.product.form} color={i.product.color} accent={i.product.accent} label={i.product.name} className="h-[90%] w-auto" />
+                  <div className="relative grid h-20 w-16 shrink-0 place-items-center" style={{ background: getCategory(i.product.category)?.tone }}>
+                    <ProductThumb product={i.product} className="h-[90%] w-auto" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex justify-between gap-2">

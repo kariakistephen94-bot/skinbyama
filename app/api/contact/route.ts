@@ -8,7 +8,7 @@ import { serviceSupabase } from "@/lib/supabase/server";
  * Demo mode validates only. To also be emailed, connect Resend / Postmark here.
  */
 export async function POST(req: Request) {
-  const b = await req.json().catch(() => ({}));
+  const b = (await req.json().catch(() => null)) ?? {};
   const name = str(b.name, 120), email = str(b.email, 200), message = str(b.message, 3000), topic = str(b.topic, 80), product = str(b.product, 120);
   if (!name || !isEmail(email) || message.length < 5) return NextResponse.json({ error: "Please add your name, a valid email and a message." }, { status: 400 });
   if (supabaseEnabled) {

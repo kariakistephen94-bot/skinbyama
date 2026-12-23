@@ -1,8 +1,12 @@
 import "server-only";
 import { randomBytes } from "crypto";
 import { brand } from "./catalog";
-import { resolveLines } from "./cart-core";
+import { revalidateTag } from "next/cache";
+import { after } from "next/server";
+import { sendPaymentConfirmed } from "./email";
+import { resolveLines, type ResolvedLine } from "./cart-core";
 import { supabaseEnabled } from "./supabase/config";
+import { CATALOG_TAG } from "./supabase/catalog";
 import { serviceSupabase } from "./supabase/server";
 import type { CartLine } from "./types";
 
@@ -36,6 +40,8 @@ export interface Order {
   shipping: number;
   total: number;
   paystack?: { reference: string; channel?: string; paidAt?: string };
+  /** How and when it was paid, once it has been. */
+  payment?: { method?: string; paidAt?: string };
 }
 
 /** An error whose message is safe to show the customer. */
@@ -48,9 +54,39 @@ export function quote(lines: CartLine[], zone: Zone) {
   return { items, subtotal, shipping, total: subtotal + shipping };
 }
 
+/** Checks the bag against current stock (not the cached catalogue), so sold-out units can't be ordered. */
+async function checkStock(items: ResolvedLine[]) {
+  const wanted = new Map<string, { productId: string; variantId: string; name: string; quantity: number }>();
+  const want = (productId: string, variant: { id: string; label: string }, name: string, quantity: number) => {
+    const key = `${productId}:${variant.id}`;
+    const w = wanted.get(key) ?? { productId, variantId: variant.id, name: `${name} (${variant.label})`, quantity: 0 };
+    wanted.set(key, { ...w, quantity: w.quantity + quantity });
+  };
+  for (const i of items) {
+    // A set takes one of each product in it, in its first size.
+    if (i.isBundle) i.bundleItems?.forEach((p) => want(p.id, p.variants[0], p.name, i.quantity));
+    else want(i.product.id, i.variant, i.product.name, i.quantity);
+  }
+  const { data, error } = await serviceSupabase()
+    .from("variants")
+    .select("product_id, id, stock")
+    .in("product_id", [...new Set([...wanted.values()].map((w) => w.productId))]);
+  if (error) throw new Error(`stock check failed: ${error.message}`);
+  const stock = new Map((data as { product_id: string; id: string; stock: number }[]).map((v) => [`${v.product_id}:${v.id}`, v.stock]));
+  for (const [key, w] of wanted) {
+    const left = stock.get(key) ?? 0;
+    if (left <= 0) throw new OrderError(`${w.name} has just sold out. Please remove it from your bag to continue.`);
+    if (left < w.quantity) throw new OrderError(`We only have ${left} of ${w.name} left. Please lower the quantity in your bag to continue.`);
+  }
+}
+
 export async function createOrder(lines: CartLine[], zone: Zone, customer: Customer) {
+  // Never drop a sold-out item silently: the shopper would get a smaller order than the one they saw.
+  const soldOut = resolveLines(lines).find((i) => i.product.inStock === false || i.variant.soldOut);
+  if (soldOut) throw new OrderError(`${soldOut.product.name} (${soldOut.variant.label}) is sold out. Please remove it from your bag to continue.`);
   const q = quote(lines, zone);
   if (!q.items.length) throw new OrderError("Your bag is empty, or the items in it are no longer available.");
+  if (supabaseEnabled) await checkStock(q.items);
   const order: Order = {
     ref: `SBA-${Date.now().toString(36).toUpperCase()}-${randomBytes(4).toString("hex").toUpperCase()}`,
     createdAt: new Date().toISOString(),
@@ -155,8 +191,30 @@ export async function getOrder(ref: string): Promise<Order | null> {
     subtotal: data.subtotal,
     shipping: data.shipping,
     total: data.total,
+    ...(data.paid_at ? { payment: { method: data.payment_method ?? undefined, paidAt: data.paid_at } } : {}),
     ...(data.paystack_reference ? { paystack: { reference: data.paystack_reference, channel: data.payment_method ?? undefined, paidAt: data.paid_at ?? undefined } } : {}),
   };
+}
+
+/** Emails the shopper (and the store) after the response is sent. Call it when an order becomes paid. */
+export function emailPaymentConfirmed(ref: string) {
+  after(async () => {
+    try {
+      const order = await getOrder(ref);
+      if (order?.status === "paid") await sendPaymentConfirmed(order);
+    } catch (e) {
+      console.error("[email] payment confirmation:", e);
+    }
+  });
+}
+
+/** `rejected`: the payment can never match (unknown order or wrong amount), so retrying won't help. */
+export class PaymentError extends Error {
+  readonly rejected: boolean;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.rejected = code === "P0002" || code === "22023";
+  }
 }
 
 /**
@@ -165,6 +223,7 @@ export async function getOrder(ref: string): Promise<Order | null> {
  */
 export async function recordPayment(tx: { reference: string; amount: number; channel?: string; paid_at?: string }, ref = tx.reference) {
   if (!supabaseEnabled) return null;
+  const before = await getOrder(ref);
   const { data, error } = await serviceSupabase().rpc("apply_payment", {
     p_ref: ref,
     p_amount_kobo: tx.amount,
@@ -172,6 +231,8 @@ export async function recordPayment(tx: { reference: string; amount: number; cha
     p_paid_at: tx.paid_at ?? null,
     p_reference: tx.reference,
   });
-  if (error) throw new Error(`apply_payment failed: ${error.message}`);
+  if (error) throw new PaymentError(`apply_payment failed: ${error.message}`, error.code);
+  revalidateTag(CATALOG_TAG); // units were taken out of stock
+  if (before?.status === "pending_payment") emailPaymentConfirmed(ref);
   return toShopperStatus(String(data));
 }

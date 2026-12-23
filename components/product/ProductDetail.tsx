@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Truck, RotateCcw, ShieldCheck } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { getCategory, getRelated } from "@/lib/commerce";
+import { defaultVariant, getCategory, getRelated } from "@/lib/commerce";
 import { brand } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { cn, naira } from "@/lib/format";
@@ -17,6 +17,11 @@ const angles = ["front", "detail", "side"] as const;
 export function ProductDetail({ product }: { product: Product }) {
   const cat = getCategory(product.category)!;
   const [active, setActive] = useState(0);
+  // Every uploaded photo, or the illustrated pack from three angles when there are none.
+  const views: { key: string; angle: (typeof angles)[number]; src?: string }[] = product.images?.length
+    ? product.images.map((src) => ({ key: src, angle: "front", src }))
+    : angles.map((a) => ({ key: a, angle: a }));
+  const view = views[active] ?? views[0];
   const [showBar, setShowBar] = useState(false);
   const purchaseRef = useRef<HTMLDivElement>(null);
   const add = useCart((s) => s.add);
@@ -43,19 +48,19 @@ export function ProductDetail({ product }: { product: Product }) {
           {/* Gallery */}
           <div className="lg:sticky lg:top-[96px] lg:self-start">
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-[84px_1fr]">
-              <div className="order-2 flex gap-3 lg:order-1 lg:flex-col" role="tablist" aria-label="Product images">
-                {angles.map((a, i) => (
+              <div className={cn("order-2 flex flex-wrap content-start gap-3 lg:order-1 lg:flex-col lg:flex-nowrap", views.length < 2 && "invisible")} role="tablist" aria-label="Product images">
+                {views.map((v, i) => (
                   <button
-                    key={a}
+                    key={v.key}
                     role="tab"
                     aria-selected={active === i}
-                    aria-label={`View ${a}`}
+                    aria-label={v.src ? `View photo ${i + 1}` : `View ${v.angle}`}
                     onClick={() => setActive(i)}
                     className={cn("relative aspect-[4/5] w-[72px] overflow-hidden border transition-colors lg:w-full", active === i ? "border-espresso" : "border-transparent opacity-70 hover:opacity-100")}
                     style={{ background: cat.tone }}
                   >
-                    <div className={cn("absolute", a === "detail" ? "inset-0" : "inset-[8%]")}>
-                      <ProductImage product={product} angle={a} sizes="84px" />
+                    <div className={cn("absolute", v.angle === "detail" ? "inset-0" : "inset-[8%]")}>
+                      <ProductImage product={product} angle={v.angle} src={v.src} sizes="84px" />
                     </div>
                   </button>
                 ))}
@@ -69,9 +74,9 @@ export function ProductDetail({ product }: { product: Product }) {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                    className={cn("absolute", angles[active] === "detail" ? "inset-0" : "inset-[7%]")}
+                    className={cn("absolute", view.angle === "detail" ? "inset-0" : "inset-[7%]")}
                   >
-                    <ProductImage product={product} angle={angles[active]} sizes="(min-width: 1024px) 55vw, 100vw" />
+                    <ProductImage product={product} angle={view.angle} src={view.src} sizes="(min-width: 1024px) 55vw, 100vw" />
                   </motion.div>
                 </AnimatePresence>
                 {product.tags.includes("bestseller") && (
@@ -172,9 +177,9 @@ export function ProductDetail({ product }: { product: Product }) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] text-espresso">{product.name}</p>
-                <p className="text-[12px] text-clay">{product.variants[0].label} · {naira(product.variants[0].price)}</p>
+                <p className="text-[12px] text-clay">{defaultVariant(product).label} · {naira(defaultVariant(product).price)}</p>
               </div>
-              <button disabled={!product.inStock} onClick={() => add(product.id, product.variants[0].id)} className="btn-primary h-11 px-5">
+              <button disabled={!product.inStock} onClick={() => add(product.id, defaultVariant(product).id)} className="btn-primary h-11 px-5">
                 <Plus size={14} /> {product.inStock ? "Add" : "Sold out"}
               </button>
             </div>

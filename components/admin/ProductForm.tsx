@@ -276,7 +276,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
       createdAt: editing?.createdAt ?? new Date().toISOString().slice(0, 10),
     };
     submitted.current = true;
-    add({ product, stock: Object.fromEntries(variants.map((v, i) => [v.id, inStock ? Math.max(0, Math.round(Number(sizes[i].stock) || 0)) : 0])) });
+    add({ product, stock: Object.fromEntries(variants.map((v, i) => [v.id, Math.max(0, Math.round(Number(sizes[i].stock) || 0))])) });
     notify(`${product.name} ${editing ? "updated" : "added"} (demo, not saved)`);
     onDone();
   };

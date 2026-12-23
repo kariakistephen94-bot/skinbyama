@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
-import { recordPayment } from "@/lib/orders";
+import { PaymentError, recordPayment } from "@/lib/orders";
 import { supabaseEnabled } from "@/lib/supabase/config";
 
 /**
@@ -24,8 +24,10 @@ export async function POST(req: Request) {
   try {
     await recordPayment(event.data, event.data.metadata?.order_ref ?? event.data.reference);
   } catch (e) {
-    // Unknown order or wrong amount: acknowledge so Paystack stops retrying, and leave it for review.
     console.error("[paystack/webhook]", e);
+    // Unknown order or wrong amount: acknowledge so Paystack stops retrying, and leave it for review.
+    // Anything else (e.g. the database is briefly down): fail, so Paystack sends the payment again.
+    if (!(e instanceof PaymentError && e.rejected)) return NextResponse.json({ error: "Please retry." }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
 }

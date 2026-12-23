@@ -111,7 +111,7 @@ export function Overview() {
       {(s.toShip > 0 || s.awaiting > 0) && (
         <Link href="/admin/orders?status=processing" className="group mt-4 flex items-center justify-between gap-4 border border-gold/25 bg-gold/[0.06] px-5 py-4 text-[14px] transition-colors hover:bg-gold/[0.1]">
           <span>
-            <strong className="font-medium text-espresso">{s.toShip} orders to pack and ship</strong>
+            <strong className="font-medium text-espresso">{s.toShip} {s.toShip === 1 ? "order" : "orders"} to pack and ship</strong>
             {s.awaiting > 0 && <span className="text-clay"> · {s.awaiting} awaiting payment</span>}
           </span>
           <ArrowRight size={16} className="shrink-0 text-sand transition-transform group-hover:translate-x-1" />

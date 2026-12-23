@@ -5,10 +5,10 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, X, ArrowRight } from "lucide-react";
 import { useCart, useCartSummary } from "@/lib/cart";
-import { getByTag, getCategory } from "@/lib/commerce";
+import { defaultVariant, getByTag, getCategory } from "@/lib/commerce";
 import { brand } from "@/lib/catalog";
 import { naira } from "@/lib/format";
-import { PackShot } from "@/components/product/PackShot";
+import { ProductThumb } from "@/components/product/ProductCard";
 
 export function CartDrawer() {
   const { open, setOpen, setQty, remove, add } = useCart();
@@ -93,10 +93,10 @@ export function CartDrawer() {
                         <Link
                           href={i.href}
                           onClick={() => setOpen(false)}
-                          className="grid h-[110px] w-[88px] shrink-0 place-items-center"
+                          className="relative grid h-[110px] w-[88px] shrink-0 place-items-center"
                           style={{ background: getCategory(i.product.category)?.tone }}
                         >
-                          <PackShot form={i.product.form} color={i.product.color} accent={i.product.accent} label={i.product.name} className="h-[92%] w-auto" />
+                          <ProductThumb product={i.product} className="h-[92%] w-auto" />
                         </Link>
                         <div className="flex min-w-0 flex-1 flex-col">
                           <div className="flex justify-between gap-3">
@@ -134,13 +134,13 @@ export function CartDrawer() {
                   <div className="grid grid-cols-2 gap-3">
                     {suggestions.map((p) => (
                       <div key={p.id} className="bg-linen p-3">
-                        <div className="grid aspect-square place-items-center" style={{ background: getCategory(p.category)?.tone }}>
-                          <PackShot form={p.form} color={p.color} accent={p.accent} label={p.name} className="h-[88%] w-auto" />
+                        <div className="relative grid aspect-square place-items-center" style={{ background: getCategory(p.category)?.tone }}>
+                          <ProductThumb product={p} sizes="200px" className="h-[88%] w-auto" />
                         </div>
                         <p className="mt-2 truncate text-[13px] text-espresso">{p.name}</p>
                         <div className="mt-1 flex items-center justify-between">
-                          <span className="text-[12px] text-clay">{naira(p.variants[0].price)}</span>
-                          <button onClick={() => add(p.id, p.variants[0].id)} className="text-[11px] font-medium tracking-[0.16em] text-espresso uppercase underline underline-offset-4">
+                          <span className="text-[12px] text-clay">{naira(defaultVariant(p).price)}</span>
+                          <button onClick={() => add(p.id, defaultVariant(p).id)} className="text-[11px] font-medium tracking-[0.16em] text-espresso uppercase underline underline-offset-4">
                             Add
                           </button>
                         </div>

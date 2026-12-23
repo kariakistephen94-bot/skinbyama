@@ -1,9 +1,9 @@
-import { getBundles, getProductById } from "./commerce";
-import type { CartLine, Product } from "./types";
+import { bundleInStock, getBundles, getProductById } from "./commerce";
+import type { CartLine, Product, Variant } from "./types";
 
 export type ResolvedLine = CartLine & {
   product: Product;
-  variant: { id: string; label: string; price: number };
+  variant: Variant;
   total: number;
   href: string;
   isBundle: boolean;
@@ -19,7 +19,7 @@ export function resolveLines(lines: CartLine[]): ResolvedLine[] {
         const lead = bundle.items[0];
         return {
           ...l,
-          product: { ...lead, id: bundle.id, name: bundle.name },
+          product: { ...lead, id: bundle.id, name: bundle.name, inStock: bundleInStock(bundle.items) },
           variant: { id: "set", label: `Set of ${bundle.items.length}`, price: bundle.price },
           total: bundle.price * l.quantity,
           href: "/#bundles",

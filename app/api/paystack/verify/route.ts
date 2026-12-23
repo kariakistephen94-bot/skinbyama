@@ -8,7 +8,7 @@ import { supabaseEnabled } from "@/lib/supabase/config";
  * saved order (not the browser's figure) and a successful payment is recorded on the order.
  */
 export async function POST(req: Request) {
-  const { ref, total } = await req.json().catch(() => ({}));
+  const { ref, total } = (await req.json().catch(() => null)) ?? {};
   if (typeof ref !== "string" || ref.length > 80) return NextResponse.json({ error: "Missing order reference." }, { status: 400 });
   try {
     const saved = supabaseEnabled ? await getOrder(ref) : null;

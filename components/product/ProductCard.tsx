@@ -10,11 +10,18 @@ import { useUI } from "@/lib/ui";
 import { cn, naira } from "@/lib/format";
 import { PackShot } from "./PackShot";
 
-export function ProductImage({ product, angle = "front", className, sizes }: { product: Product; angle?: "front" | "detail" | "side"; className?: string; sizes?: string }) {
+export function ProductImage({ product, angle = "front", src, className, sizes }: { product: Product; angle?: "front" | "detail" | "side"; /** A specific photo, instead of the one for the angle. */ src?: string; className?: string; sizes?: string }) {
   const idx = angle === "front" ? 0 : angle === "detail" ? 1 : 2;
-  const photo = product.images?.[idx] ?? (angle === "front" ? product.images?.[0] : undefined);
+  // With real photography, never mix in the illustrated pack.
+  const photo = src ?? product.images?.[idx] ?? product.images?.[0];
   if (photo) return <Image src={photo} alt={product.name} fill sizes={sizes ?? "(min-width: 1024px) 25vw, 50vw"} className={cn("object-cover", className)} />;
   return <PackShot form={product.form} color={product.color} accent={product.accent} label={product.name} angle={angle} className={cn("h-full w-full", className)} />;
+}
+
+/** Small product picture for the bag, checkout and search: the cover photo, or the illustrated pack. The parent must be `relative`. */
+export function ProductThumb({ product, className, sizes = "100px" }: { product: Product; className?: string; sizes?: string }) {
+  if (product.images?.[0]) return <ProductImage product={product} sizes={sizes} />;
+  return <PackShot form={product.form} color={product.color} accent={product.accent} label={product.name} className={className} />;
 }
 
 export function ProductCard({ product, priority = false, className }: { product: Product; priority?: boolean; className?: string }) {

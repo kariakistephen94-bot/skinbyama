@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { siteUrl } from "@/lib/hosts";
+import { sendOrderReceived } from "@/lib/email";
 import { attachPaystackReference, createOrder, OrderError, type Zone } from "@/lib/orders";
 import { brand } from "@/lib/catalog";
 import { initializeTransaction, paystackEnabled } from "@/lib/paystack";
@@ -35,7 +37,7 @@ export async function POST(req: Request) {
     // Price the bag from the live catalogue (prices, delivery fees), never from the browser.
     await loadCatalog();
     const order = await createOrder(lines, zone, customer);
-    const origin = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin;
+    const origin = siteUrl || new URL(req.url).origin;
     if (paystackEnabled()) {
       const tx = await initializeTransaction({
         email: customer.email,
@@ -47,6 +49,8 @@ export async function POST(req: Request) {
       await attachPaystackReference(order.ref, tx.reference);
       return NextResponse.json({ ref: order.ref, order: { ...order, paystack: { reference: tx.reference } }, paymentUrl: tx.authorization_url });
     }
+    // With Paystack on, shoppers are emailed once they have paid, so abandoned payments send nothing.
+    after(() => sendOrderReceived(order));
     return NextResponse.json({ ref: order.ref, order, paymentUrl: null });
   } catch (e) {
     if (e instanceof OrderError) return NextResponse.json({ error: e.message }, { status: 400 });

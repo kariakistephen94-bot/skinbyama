@@ -42,6 +42,14 @@ export function getBundles() {
     // A set is only offered while every product in it is in the shop.
     .filter((b) => b.items.length > 0 && b.items.length === b.productIds.length);
 }
+/** The size added by one-tap buttons: the first one that can be bought. */
+export function defaultVariant(p: Product) {
+  return p.variants.find((v) => !v.soldOut) ?? p.variants[0];
+}
+/** Sets are made of each product's first size, so that size must be available. */
+export function bundleInStock(items: Product[]) {
+  return items.every((p) => p.inStock && !p.variants[0]?.soldOut);
+}
 export function fromPrice(p: Product) {
   return p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : 0;
 }

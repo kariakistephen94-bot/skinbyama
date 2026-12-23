@@ -50,7 +50,7 @@ export function Orders() {
       if (filter === "closed" ? !(st === "cancelled" || st === "refunded") : filter !== "all" && st !== filter) return false;
       if (!term) return true;
       const c = getCustomer(o.customerId);
-      return o.ref.toLowerCase().includes(term) || c?.name.toLowerCase().includes(term) || c?.email.includes(term) || o.city.toLowerCase().includes(term);
+      return o.ref.toLowerCase().includes(term) || (o.recipient?.name ?? c?.name)?.toLowerCase().includes(term) || c?.email.includes(term) || o.city.toLowerCase().includes(term);
     });
   }, [q, filter, status, demo, getCustomer]);
 
@@ -111,7 +111,7 @@ export function Orders() {
                   <button onClick={() => open(o.ref)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-left text-[13px] transition-colors hover:bg-espresso/[0.03] sm:px-5 md:grid-cols-[minmax(0,150px)_minmax(0,1.4fr)_minmax(0,1fr)_76px_130px_100px] md:items-center">
                     <span className="break-all text-espresso tabular-nums">{o.ref}</span>
                     <span className="text-right text-espresso tabular-nums md:order-last">{naira(o.total)}</span>
-                    <span className="truncate text-ink">{c?.name}</span>
+                    <span className="truncate text-ink">{o.recipient?.name || c?.name}</span>
                     <span className="text-right md:hidden"><StatusBadge status={status(o)} /></span>
                     <span className="hidden truncate text-clay md:block">{o.city}, {o.state}</span>
                     <span className="text-clay tabular-nums">{shortDate(o.createdAt)}<span className="md:hidden"> · {((n) => `${n} ${n === 1 ? "item" : "items"}`)(o.lines.reduce((s, l) => s + l.quantity, 0))}</span></span>
@@ -172,6 +172,15 @@ function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: Or
   const next = NEXT[status];
   const steps: OrderStatus[] = ["pending_payment", "processing", "shipped", "delivered"];
   const reached = steps.indexOf(status);
+  const cancellable = status === "processing" || status === "pending_payment";
+  const refundable = status === "processing" || status === "shipped" || status === "delivered";
+  const close = (to: "cancelled" | "refunded") => {
+    const what =
+      to === "cancelled"
+        ? `Cancel order ${order.ref}?`
+        : `Mark order ${order.ref} as refunded? This only updates the order: send the money back from Paystack or your bank.`;
+    if (window.confirm(`${what}${status === "pending_payment" ? "" : " Its items go back into stock."} This can't be undone here.`)) onStatus(to);
+  };
   return (
     <div className="space-y-8 text-[14px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -190,12 +199,11 @@ function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: Or
         </ol>
       )}
 
-      {(next || status === "processing" || status === "pending_payment") && (
+      {(next || cancellable || refundable) && (
         <div className="flex flex-wrap gap-2">
           {next && <button onClick={() => onStatus(next.to)} className="btn-primary h-10 px-5 text-[12px]">{next.label}</button>}
-          {(status === "processing" || status === "pending_payment") && (
-            <button onClick={() => onStatus("cancelled")} className="btn-ghost h-10 px-5 text-[12px]">Cancel order</button>
-          )}
+          {cancellable && <button onClick={() => close("cancelled")} className="btn-ghost h-10 px-5 text-[12px]">Cancel order</button>}
+          {refundable && <button onClick={() => close("refunded")} className="btn-ghost h-10 px-5 text-[12px]">Mark as refunded</button>}
         </div>
       )}
 
@@ -223,10 +231,10 @@ function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: Or
       {c && (
         <section>
           <h3 className="eyebrow mb-3">Customer</h3>
-          <p className="text-espresso">{c.name}</p>
+          <p className="text-espresso">{order.recipient?.name || c.name}</p>
           <ul className="mt-2 space-y-1.5 text-[13px] text-ink/80">
             <li className="flex items-center gap-2"><Mail size={14} className="text-clay" /> {c.email}</li>
-            <li className="flex items-center gap-2"><Phone size={14} className="text-clay" /> {c.phone}</li>
+            <li className="flex items-center gap-2"><Phone size={14} className="text-clay" /> {order.recipient?.phone || c.phone}</li>
             <li className="flex items-start gap-2"><MapPin size={14} className="mt-0.5 shrink-0 text-clay" /> {order.address}, {order.city}, {order.state}</li>
           </ul>
           {order.notes && <p className="mt-3 border-l-2 border-gold/40 pl-3 text-[13px] text-ink/80">{order.notes}</p>}

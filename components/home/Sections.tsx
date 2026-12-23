@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { ArrowLeft, ArrowRight, Truck, ShieldCheck, MessageCircle, MapPin } from "lucide-react";
-import { getBundles, getByTag, getCategory, getProduct } from "@/lib/commerce";
+import { bundleInStock, defaultVariant, getBundles, getByTag, getCategory, getProduct } from "@/lib/commerce";
 import { brand } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { naira } from "@/lib/format";
@@ -107,11 +107,12 @@ export function SignatureScent() {
           <div data-reveal className="mt-10 flex flex-wrap items-center gap-6">
             <button
               className="btn-primary"
+              disabled={!p.inStock}
               onClick={() => {
-                add(p.id, p.variants[0].id);
+                add(p.id, defaultVariant(p).id);
               }}
             >
-              Add to bag — {naira(p.variants[0].price)}
+              {p.inStock ? `Add to bag — ${naira(defaultVariant(p).price)}` : "Sold out"}
             </button>
             <Link href={`/product/${p.slug}`} className="link-underline text-[12px] tracking-[0.2em] text-espresso uppercase">
               Discover the scent
@@ -201,12 +202,12 @@ export function Bundles() {
                   {saving > 0 && <p className="text-[12px] text-clay">Save {naira(saving)} vs. buying separately</p>}
                   <button
                     className="btn-primary mt-5 w-full"
-                    disabled={b.items.some((p) => !p.inStock)}
+                    disabled={!bundleInStock(b.items)}
                     onClick={() => {
                       add(b.id, "set");
                     }}
                   >
-                    Add set to bag
+                    {bundleInStock(b.items) ? "Add set to bag" : "Sold out"}
                   </button>
                 </div>
               </div>

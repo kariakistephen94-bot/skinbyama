@@ -79,6 +79,14 @@ export function toProduct(r: ProductRow): Product {
   };
 }
 
+/** For the shop: a size with no units left is sold out, and so is a product with none in any size. */
+export function toShopProduct(r: ProductRow): Product {
+  const product = toProduct(r);
+  const stock = new Map((r.variants ?? []).map((v) => [v.id, v.stock]));
+  const variants = product.variants.map((v) => ((stock.get(v.id) ?? 0) > 0 ? v : { ...v, soldOut: true }));
+  return { ...product, variants, inStock: product.inStock && variants.some((v) => !v.soldOut) };
+}
+
 export function toBundle(r: BundleRow): Bundle {
   return {
     id: r.id,

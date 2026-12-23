@@ -9,6 +9,9 @@ interface OrderRow {
   status: OrderStatus;
   customer_id: string | null;
   email: string;
+  phone: string;
+  first_name: string;
+  last_name: string;
   address: string;
   city: string;
   state: string;
@@ -60,6 +63,7 @@ export async function loadLiveData(user: { email: string }): Promise<AdminData> 
     createdAt: o.created_at,
     status: o.status,
     customerId: o.customer_id ?? `email:${o.email}`,
+    recipient: { name: `${o.first_name} ${o.last_name}`.trim(), phone: o.phone },
     lines: [...o.order_lines]
       .sort((a, b) => a.id - b.id)
       .map((l) => ({ productId: l.product_id, variantId: l.variant_id, name: l.name, category: l.category, variant: l.variant_label, quantity: l.quantity, unitPrice: l.unit_price, total: l.total })),

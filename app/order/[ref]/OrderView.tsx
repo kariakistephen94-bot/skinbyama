@@ -51,7 +51,7 @@ export function OrderView({ orderRef, saved }: { orderRef: string; saved?: Order
   return (
     <div className="container-x max-w-3xl py-20">
       <p className="eyebrow">Order {order.ref}</p>
-      <OrderStatus orderRef={order.ref} total={order.total} hasPayment={Boolean(order.paystack)} firstName={order.customer.firstName} initialStatus={order.status} />
+      <OrderStatus orderRef={order.ref} total={order.total} hasPayment={Boolean(order.paystack)} firstName={order.customer.firstName} initialStatus={order.status} hasReceipt={Boolean(saved)} />
       <div className="mt-12 bg-cream p-6 lg:p-8">
         <ul className="divide-y divide-espresso/10 text-[14px]">
           {order.lines.map((l, i) => (

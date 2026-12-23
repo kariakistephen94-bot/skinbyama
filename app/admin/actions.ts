@@ -8,6 +8,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { supabaseEnabled, supabaseUrl, PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/config";
 import { sessionSupabase } from "@/lib/supabase/server";
 import { CATALOG_TAG } from "@/lib/supabase/catalog";
+import { emailPaymentConfirmed, getOrder } from "@/lib/orders";
 import type { OrderStatus } from "@/lib/admin/shared";
 import type { BrandSettings } from "@/lib/catalog-store";
 import type { PackForm } from "@/lib/types";
@@ -61,8 +62,10 @@ export async function setOrderStatus(ref: string, status: OrderStatus) {
   return run(async () => {
     if (!STATUSES.includes(status)) throw new Error("Unknown status.");
     const db = await admin();
+    const before = status === "processing" ? await getOrder(ref).catch(() => null) : null;
     const { error } = await db.rpc("set_order_status", { p_ref: ref, p_status: status });
     if (error) throw new Error(error.message);
+    if (before?.status === "pending_payment") emailPaymentConfirmed(ref); // marked as paid by hand
     // Stock may have changed with the status.
     refreshShop();
   });
@@ -75,7 +78,7 @@ export async function adjustStock(productId: string, variantId: string, delta: n
     const db = await admin();
     const { data, error } = await db.rpc("adjust_stock", { p_product: productId, p_variant: variantId, p_delta: delta });
     if (error) throw new Error(error.message);
-    revalidatePath("/admin", "layout");
+    refreshShop(); // a size may have sold out or come back
     return Number(data);
   });
 }
@@ -152,7 +155,7 @@ export async function saveProduct(input: ProductInput) {
         for (let n = 2; used.has(vid); n++) vid = `${base}-${n}`;
         used.add(vid);
       }
-      return { product_id: id!, id: vid, label: s.label, price: s.price, stock: input.inStock ? s.stock : 0, position: i };
+      return { product_id: id!, id: vid, label: s.label, price: s.price, stock: s.stock, position: i };
     });
     const { error: vErr } = await db.from("variants").upsert(variants, { onConflict: "product_id,id" });
     if (vErr) throw new Error(vErr.message);

@@ -32,6 +32,8 @@ export interface Variant {
   id: string;
   label: string; // e.g. "250ml"
   price: number; // in Naira (kobo-free integer)
+  /** Set by the shop catalogue when this size has no units left. */
+  soldOut?: boolean;
 }
 
 export interface Product {

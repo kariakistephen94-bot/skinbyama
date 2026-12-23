@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Plus } from "lucide-react";
-import { getCategories, getProduct, getProducts } from "@/lib/commerce";
+import { defaultVariant, getCategories, getProduct, getProducts } from "@/lib/commerce";
 import { useCart } from "@/lib/cart";
 import { naira } from "@/lib/format";
 import { PackShot } from "@/components/product/PackShot";
@@ -198,8 +198,8 @@ export function Hero() {
               </h2>
               <p className="mt-6 max-w-[400px] text-[15px] leading-relaxed text-espresso/70">{signature?.description}</p>
               <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-5">
-                <button onClick={() => signature && add(signature.id, signature.variants[0].id)} className="btn-light">
-                  <Plus size={14} /> Add to bag — {signature ? naira(signature.variants[0].price) : ""}
+                <button onClick={() => signature && add(signature.id, defaultVariant(signature).id)} disabled={!signature?.inStock} className="btn-light">
+                  {signature && !signature.inStock ? "Sold out" : <><Plus size={14} /> Add to bag — {signature ? naira(defaultVariant(signature).price) : ""}</>}
                 </button>
                 <Link href={signature ? `/product/${signature.slug}` : "/shop/perfumes"} className="link-underline text-[12px] tracking-[0.2em] text-espresso uppercase">
                   Meet the scent

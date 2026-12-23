@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { useCart } from "@/lib/cart";
 
-export function OrderStatus({ orderRef, total, hasPayment, firstName, initialStatus = "pending_payment" }: { orderRef: string; total: number; hasPayment: boolean; firstName: string; initialStatus?: string }) {
+export function OrderStatus({ orderRef, total, hasPayment, firstName, initialStatus = "pending_payment", hasReceipt = false }: { orderRef: string; total: number; hasPayment: boolean; firstName: string; initialStatus?: string; hasReceipt?: boolean }) {
   const [status, setStatus] = useState(initialStatus);
   const clear = useCart((s) => s.clear);
   useEffect(() => {
@@ -30,6 +31,11 @@ export function OrderStatus({ orderRef, total, hasPayment, firstName, initialSta
     <div aria-live="polite">
       <h1 className="display mt-4 text-[clamp(2.8rem,6vw,5rem)]">{copy.title}</h1>
       <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink/75">{copy.body}</p>
+      {status === "paid" && hasReceipt && (
+        <a href={`/order/${orderRef}/receipt`} download className="btn-primary mt-8 inline-flex gap-2">
+          <Download size={15} /> Download receipt
+        </a>
+      )}
     </div>
   );
 }
