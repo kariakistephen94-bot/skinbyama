@@ -1,4 +1,5 @@
 "use client";
+import { storeHref } from "@/lib/hosts";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -177,7 +178,7 @@ export function Products() {
                         <Pencil size={11} /> Edit
                       </button>
                       {p.published && !p.id.startsWith("draft-") && (
-                        <Link href={`/product/${p.slug}`} className="inline-flex items-center gap-1 text-[11px] text-clay hover:text-espresso">
+                        <Link href={storeHref(`/product/${p.slug}`)} className="inline-flex items-center gap-1 text-[11px] text-clay hover:text-espresso">
                           View in store <ExternalLink size={11} />
                         </Link>
                       )}

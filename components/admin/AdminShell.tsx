@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, ShoppingBag, Package, Users, ExternalLink, FlaskConical, Store, MoreHorizontal, Settings, CreditCard, AlertTriangle, ChevronRight, PackagePlus, Inbox } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { cn } from "@/lib/format";
+import { storeHref } from "@/lib/hosts";
 import { LOW_STOCK } from "@/lib/admin/shared";
 import { useAdminData } from "./AdminData";
 import { SignOutButton } from "./SignOutButton";
@@ -209,7 +210,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="mt-auto space-y-4">
           {mode === "demo" ? <DemoNote /> : <LiveNote />}
           <ThemeToggle withLabel size={14} className="px-3 text-[13px] text-clay hover:text-espresso hover:opacity-100" />
-          <Link href="/" className="flex items-center gap-2 px-3 text-[13px] text-clay transition-colors hover:text-espresso">
+          <Link href={storeHref("/")} className="flex items-center gap-2 px-3 text-[13px] text-clay transition-colors hover:text-espresso">
             <ExternalLink size={14} strokeWidth={1.5} /> View store
           </Link>
         </div>
@@ -228,7 +229,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </span>
           )}
           <ThemeToggle className="grid h-10 w-10 place-items-center text-clay active:scale-90" />
-          <Link href="/" aria-label="View store" className="grid h-10 w-10 place-items-center text-clay active:scale-90">
+          <Link href={storeHref("/")} aria-label="View store" className="grid h-10 w-10 place-items-center text-clay active:scale-90">
             <Store size={19} strokeWidth={1.5} />
           </Link>
         </div>
