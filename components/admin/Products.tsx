@@ -81,7 +81,7 @@ export function Products() {
     const byProduct = new Map<string, StockRow[]>();
     for (const r of allRows) {
       if (cat !== "all" && r.product.category !== cat) continue;
-      if (term && !r.product.name.toLowerCase().includes(term)) continue;
+      if (term && !`${r.product.brand ?? ""} ${r.product.name}`.toLowerCase().includes(term)) continue;
       byProduct.set(r.product.id, [...(byProduct.get(r.product.id) ?? []), r]);
     }
     return [...byProduct.values()].filter((rows) => {
@@ -122,7 +122,7 @@ export function Products() {
       />
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <SearchInput value={q} onChange={setQ} placeholder="Search products" />
+        <SearchInput value={q} onChange={setQ} placeholder="Search products or brands" />
         <div className="flex flex-wrap gap-2">
           <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category" className="field h-10 w-auto pr-8 text-[16px] sm:text-[13px]">
             <option value="all">All categories</option>
@@ -158,13 +158,13 @@ export function Products() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <PackShot form={p.form} color={p.color} accent={p.accent} label={p.name} className="h-full w-full" />
+                      <PackShot form={p.form} color={p.color} accent={p.accent} brand={p.brand} label={p.name} className="h-full w-full" />
                     )}
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-[14px] text-espresso">{p.name}</p>
                     <p className="mt-0.5 text-[12px] text-clay">
-                      {categoryName(p.category)} · {sold30.get(p.id) ?? 0} sold in 30 days
+                      {p.brand ? `${p.brand} · ` : ""}{categoryName(p.category)} · {sold30.get(p.id) ?? 0} sold in 30 days
                     </p>
                     <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                       {draftIds.has(p.id) && (

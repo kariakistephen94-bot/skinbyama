@@ -6,14 +6,14 @@ import { brand } from "@/lib/catalog";
 import { loadCatalog } from "@/lib/supabase/catalog";
 import { ContactForm } from "./ContactForm";
 
-export const metadata: Metadata = { title: "Contact", description: "Questions about an order, a scent or which lotion to choose? Write to Skin by Ama and a person will reply." };
+export const metadata: Metadata = { title: "Contact", description: "Questions about an order, a product or a brand? Send Skin by Ama a message." };
 
 export default async function ContactPage() {
   await loadCatalog();
   return (
     <>
-      <PageHero eyebrow="Contact" title={<>Talk to <em className="text-cocoa">a person.</em></>} intro="A question about an order, a scent, or which lotion suits your day? Write to us and someone from the house will reply." />
-      <section className="container-x grid grid-cols-1 gap-16 py-20 lg:grid-cols-[1fr_1.6fr]">
+      <PageHero title="Contact us" intro="Ask about an order, check if we have a product, or get help choosing." />
+      <section className="container-x grid grid-cols-1 gap-10 py-10 lg:grid-cols-[1fr_1.6fr]">
         <div className="space-y-8 text-[15px]">
           <div><p className="eyebrow mb-2">Email</p><a href={`mailto:${brand.email}`} className="link-underline text-espresso">{brand.email}</a></div>
           {brand.phone && <div><p className="eyebrow mb-2">Phone</p><a href={`tel:${brand.phone}`} className="link-underline">{brand.phone}</a></div>}

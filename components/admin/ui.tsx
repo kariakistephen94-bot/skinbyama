@@ -117,7 +117,7 @@ export function SidePanel({ open, onClose, title, children }: { open: boolean; o
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
-          <motion.div className="absolute inset-0 bg-night/75" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div className="absolute inset-0 bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: 0 }}

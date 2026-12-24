@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Plus, Trash2, X, AlertCircle, Star, Loader2 } from "lucide-react";
-import { getCategories } from "@/lib/commerce";
+import { getBrands, getCategories } from "@/lib/commerce";
 import type { CategorySlug, PackForm, Product } from "@/lib/types";
 import type { AdminProduct } from "@/lib/admin/shared";
 import { naira, cn } from "@/lib/format";
@@ -61,7 +61,7 @@ function Field({ label, hint, error, children, htmlFor }: { label: string; hint?
         {label}
       </label>
       {children}
-      {error ? <p className="mt-1.5 text-[12px] text-[#e7957f]">{error}</p> : hint ? <p className="mt-1.5 text-[12px] text-clay">{hint}</p> : null}
+      {error ? <p className="mt-1.5 text-[12px] text-danger">{error}</p> : hint ? <p className="mt-1.5 text-[12px] text-clay">{hint}</p> : null}
     </div>
   );
 }
@@ -87,6 +87,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
   const nextKey = useRef(100);
 
   const [name, setName] = useState(editing?.name ?? "");
+  const [brand, setBrand] = useState(editing?.brand ?? "");
   const [category, setCategory] = useState<CategorySlug>(editing?.category ?? categories[0]?.slug ?? "lotions");
   const [summary, setSummary] = useState(editing?.summary ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
@@ -233,6 +234,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
         const res = await saveProduct({
           id: editing?.id,
           name,
+          brand,
           category,
           summary,
           description,
@@ -263,6 +265,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
       published,
       slug,
       name: name.trim(),
+      brand: brand.trim() || undefined,
       category,
       summary: summary.trim(),
       description: description.trim() || summary.trim(),
@@ -300,10 +303,11 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
             // eslint-disable-next-line @next/next/no-img-element
             <img src={photos[0]} alt="Cover photo preview" className="h-full w-full object-cover" />
           ) : (
-            <PackShot form={form} color={color} accent={accent} label={name || "New product"} className="h-full w-full" />
+            <PackShot form={form} color={color} accent={accent} brand={brand} label={name || "New product"} className="h-full w-full" />
           )}
         </div>
         <div className="min-w-0 self-center">
+          {brand && <p className="truncate text-[12px] text-clay">{brand}</p>}
           <p className="truncate text-[15px] text-espresso">{name || "New product"}</p>
           <p className="mt-0.5 line-clamp-2 text-[12px] text-clay">{summary || "Your one-line summary shows here."}</p>
           <p className="mt-2 text-[13px] text-espresso tabular-nums">{from ? `${prices.length > 1 ? "From " : ""}${naira(from)}` : "—"}</p>
@@ -371,7 +375,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
         </ul>
         <input ref={fileRef} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} onChange={(e) => onPhotos(e.target.files)} />
         {errors.photo ? (
-          <p className="mt-2 text-[12px] text-[#e7957f]" role="alert">{errors.photo}</p>
+          <p className="mt-2 text-[12px] text-danger" role="alert">{errors.photo}</p>
         ) : (
           <p className="mt-2 text-[11px] text-clay">Optional. Pick several at once{" "}<span className="hidden sm:inline">or drag them here</span>. Up to {MAX_PHOTOS}, each under 8MB.{live ? " Uploaded when you save." : " Shown on this device only."}</p>
         )}
@@ -381,7 +385,13 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
       <section className="space-y-4">
         <h3 className="eyebrow">Details</h3>
         <Field label="Product name" htmlFor="ap-name" error={errors.name} hint={editing ? `Shop link: /product/${editing.slug}` : name ? `Shop link once published: /product/${slugify(name)}` : undefined}>
-          <input id="ap-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-invalid={Boolean(errors.name)} className="field h-11" placeholder="e.g. Shea Cloud Body Cream" />
+          <input id="ap-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} aria-invalid={Boolean(errors.name)} className="field h-11" placeholder="As written on the pack" />
+        </Field>
+        <Field label="Brand" htmlFor="ap-brand" hint="The company that makes it. Shoppers can browse and search by brand.">
+          <input id="ap-brand" list="ap-brands" value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={60} className="field h-11" autoComplete="off" />
+          <datalist id="ap-brands">
+            {[...new Set([...getBrands().map((b) => b.name), ...stockRows.map((r) => r.product.brand ?? "")])].filter(Boolean).map((b) => <option key={b} value={b} />)}
+          </datalist>
         </Field>
         <Field label="Category" htmlFor="ap-cat">
           <select id="ap-cat" value={category} onChange={(e) => setCategory(e.target.value as CategorySlug)} className="field h-11">
@@ -445,11 +455,11 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
                   <Trash2 size={16} />
                 </button>
               </div>
-              {errors[`size-${i}`] && <p className="mt-1 text-[12px] text-[#e7957f]">{errors[`size-${i}`]}</p>}
+              {errors[`size-${i}`] && <p className="mt-1 text-[12px] text-danger">{errors[`size-${i}`]}</p>}
             </li>
           ))}
         </ul>
-        {errors.sizes && <p className="mt-2 text-[12px] text-[#e7957f]">{errors.sizes}</p>}
+        {errors.sizes && <p className="mt-2 text-[12px] text-danger">{errors.sizes}</p>}
         {sizes.length < 6 && (
           <button
             type="button"
@@ -547,11 +557,11 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
       </section>
 
       {editing && (live || drafts.some((d) => d.product.id === editing.id)) && (
-        <button type="button" onClick={remove} disabled={saving} className="inline-flex items-center gap-1.5 text-[12px] text-[#e7957f] hover:underline disabled:opacity-40">
+        <button type="button" onClick={remove} disabled={saving} className="inline-flex items-center gap-1.5 text-[12px] text-danger hover:underline disabled:opacity-40">
           <Trash2 size={13} /> Delete product
         </button>
       )}
-      {errors.save && <p role="alert" className="text-[13px] text-[#e7957f]">{errors.save}</p>}
+      {errors.save && <p role="alert" className="text-[13px] text-danger">{errors.save}</p>}
 
       <div className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+24px))] -mx-5 -mb-[calc(env(safe-area-inset-bottom)+24px)] flex gap-3 border-t border-espresso/10 bg-cream px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+16px)] sm:-mx-6 sm:px-6">
         <button type="button" onClick={onDone} className="btn-ghost h-12 flex-1 text-[12px]">Cancel</button>

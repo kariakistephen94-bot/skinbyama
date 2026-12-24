@@ -54,13 +54,13 @@ export function SearchOverlay() {
           aria-modal="true"
           aria-label="Search"
         >
-          <div className="absolute inset-0 bg-night/75 backdrop-blur-sm" onClick={() => setSearch(false)} />
+          <div className="absolute inset-0 bg-black/50" onClick={() => setSearch(false)} />
           <motion.div
             initial={{ y: -30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative max-h-[100dvh] overflow-y-auto border-b border-gold/20 bg-cream"
+            className="relative max-h-[100dvh] overflow-y-auto bg-bone"
           >
             <div className="container-x py-6 sm:py-10">
               <form
@@ -77,8 +77,8 @@ export function SearchOverlay() {
                   ref={input}
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search lotions, scents, soaps…"
-                  className="display w-full bg-transparent text-[28px] outline-none focus-visible:outline-none placeholder:text-espresso/30 sm:text-[44px]"
+                  placeholder="Search products or brands"
+                  className="w-full bg-transparent text-[20px] font-semibold text-espresso outline-none focus-visible:outline-none placeholder:font-normal placeholder:text-clay sm:text-[24px]"
                   aria-label="Search products"
                 />
                 <button type="button" onClick={() => setSearch(false)} aria-label="Close search" className="p-2">
@@ -92,7 +92,7 @@ export function SearchOverlay() {
                     key={c.slug}
                     href={`/shop/${c.slug}`}
                     onClick={() => setSearch(false)}
-                    className="border border-espresso/15 px-4 py-2 text-[12px] tracking-[0.14em] text-espresso uppercase transition-colors hover:bg-espresso hover:text-night"
+                    className="rounded-full border border-espresso/20 px-4 py-2 text-[14px] text-espresso transition-colors hover:bg-espresso hover:text-night"
                   >
                     {c.name}
                   </Link>
@@ -100,7 +100,7 @@ export function SearchOverlay() {
               </div>
 
               <p className="eyebrow mb-5 mt-10">
-                {q ? (results.length ? `${results.length} result${results.length > 1 ? "s" : ""}` : "No matches") : "Most loved"}
+                {q ? (results.length ? `${results.length} result${results.length > 1 ? "s" : ""}` : "No matches") : "Bestsellers"}
               </p>
               {q && !results.length && (
                 <p className="max-w-md text-[15px] text-clay">
@@ -111,10 +111,11 @@ export function SearchOverlay() {
                 {list.map((p) => (
                   <li key={p.id}>
                     <Link href={`/product/${p.slug}`} onClick={() => setSearch(false)} className="group block">
-                      <div className="relative grid aspect-[4/5] place-items-center overflow-hidden" style={{ background: getCategory(p.category)?.tone }}>
+                      <div className="relative grid aspect-square rounded-lg place-items-center overflow-hidden" style={{ background: getCategory(p.category)?.tone }}>
                         <ProductThumb product={p} sizes="25vw" className="h-[88%] w-auto transition-transform duration-700 ease-[var(--ease-luxe)] group-hover:scale-105" />
                       </div>
-                      <p className="mt-3 text-[14px] text-espresso">{p.name}</p>
+                      {p.brand && <p className="mt-3 text-[13px] font-bold text-espresso">{p.brand}</p>}
+                      <p className={p.brand ? "text-[14px] text-espresso" : "mt-3 text-[14px] text-espresso"}>{p.name}</p>
                       <p className="text-[13px] text-clay">{naira(fromPrice(p))}</p>
                     </Link>
                   </li>

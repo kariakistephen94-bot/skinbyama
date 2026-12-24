@@ -31,7 +31,7 @@ async function fetchSnapshot(): Promise<CatalogSnapshot | null> {
   };
 }
 
-const cachedSnapshot = unstable_cache(fetchSnapshot, ["catalog-snapshot-v2"], { tags: [CATALOG_TAG], revalidate: 300 });
+const cachedSnapshot = unstable_cache(fetchSnapshot, ["catalog-snapshot-v3"], { tags: [CATALOG_TAG], revalidate: 300 });
 
 /**
  * Loads the live catalogue (cached; dashboard edits refresh it) and applies it for this server

@@ -29,7 +29,7 @@ export function OrderStatus({ orderRef, total, hasPayment, firstName, initialSta
           : { title: `Thank you, ${firstName}.`, body: "We've received your order. We'll contact you shortly by phone or email with payment details and delivery timing." };
   return (
     <div aria-live="polite">
-      <h1 className="display mt-4 text-[clamp(2.8rem,6vw,5rem)]">{copy.title}</h1>
+      <h1 className="display mt-4 text-[clamp(2rem,4.4vw,3rem)]">{copy.title}</h1>
       <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink/75">{copy.body}</p>
       {status === "paid" && hasReceipt && (
         <a href={`/order/${orderRef}/receipt`} download className="btn-primary mt-8 inline-flex gap-2">

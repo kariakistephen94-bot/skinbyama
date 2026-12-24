@@ -14,15 +14,6 @@ import { loadCatalog } from "@/lib/supabase/catalog";
 import { themeScript, THEME_COLORS } from "@/lib/theme";
 
 // Self-hosted (latin subset, variable weights) so builds never depend on fetching from Google Fonts.
-const cormorant = localFont({
-  src: [
-    { path: "./fonts/cormorant-garamond-normal.woff2", weight: "300 500", style: "normal" },
-    { path: "./fonts/cormorant-garamond-italic.woff2", weight: "300 500", style: "italic" },
-  ],
-  variable: "--font-cormorant",
-  display: "swap",
-  fallback: ["Georgia", "serif"],
-});
 const manrope = localFont({
   src: "./fonts/manrope.woff2",
   weight: "200 800",
@@ -33,14 +24,14 @@ const manrope = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl || "http://localhost:3000"),
-  title: { default: "Skin by Ama — Body care & fragrance from Lagos", template: "%s · Skin by Ama" },
+  title: { default: "Skin by Ama | Body care, perfume and supplements in Nigeria", template: "%s · Skin by Ama" },
   description:
-    "Lotions, body creams, soaps, perfumes, body mists and more from Skin by Ama, a body care and fragrance house in Lagos. Shop direct, with delivery across Nigeria.",
+    "Shop lotions, body creams, soaps, perfumes, deodorants, body sprays and supplements from different brands in one place. Packed in Lagos, delivered across Nigeria.",
   openGraph: { type: "website", siteName: "Skin by Ama", images: ["/brand/og.png"] },
   icons: { icon: "/brand/icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: THEME_COLORS.dark, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: THEME_COLORS.light, viewportFit: "cover" };
 
 /** Shop pages are rebuilt at most every 5 minutes; dashboard edits refresh them straight away. */
 export const revalidate = 300;
@@ -49,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const catalog = await loadCatalog();
   return (
     // The theme script sets data-theme on <html> before React hydrates.
-    <html lang="en" className={`${cormorant.variable} ${manrope.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -1,6 +1,8 @@
-# Skin by Ama — storefront
+# Skin by Ama: online shop
 
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GSAP + ScrollTrigger · React Three Fiber · Framer Motion · Zustand · Lucide.
+A body care, perfume and supplement shop that sells products from many brands.
+
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · Lucide.
 
 ## Run
 
@@ -18,13 +20,13 @@ On slow connections Node can time out reaching npm/Google Fonts. Prefix commands
 | What | Where |
 | --- | --- |
 | **Product catalogue** (names, prices, sizes, copy) — currently placeholders written for the design build | `lib/catalog.ts` |
-| **Copy that must match the real products**: every texture, scent and sensory line, plus "Everything ordered on this site is packed and sent by us" (FAQ) and "A person reads every message" (home). Voice and claim rules are in `docs/COPY-GUIDE.md` | `lib/catalog.ts`, `app/faq/page.tsx` |
+| **Copy that must match the real products**: every texture, scent and sensory line, plus "we pack and send your order ourselves" and "The products are made by other companies" (FAQ, About). Voice and claim rules are in `docs/COPY-GUIDE.md` | `lib/catalog.ts`, `app/faq/page.tsx` |
 | Product photography — drop files into `public/products/` and add `images: ["/products/x-front.jpg", "/products/x-detail.jpg", "/products/x-side.jpg"]` to a product. Until then, art-directed illustrated pack shots are shown | `lib/catalog.ts` |
 | Ingredients / how-to-use — **only add text verified against the pack** | `lib/catalog.ts` |
 | Contact email, phone, WhatsApp, Instagram handle | `brand` in `lib/catalog.ts` |
 | Delivery fees, ETAs, free-delivery threshold | `brand.shipping` in `lib/catalog.ts` |
 | Returns policy wording | `app/shipping/page.tsx`, `app/faq/page.tsx` |
-| Brand story copy | `app/about/page.tsx`, `StoryTeaser` in `components/home/Sections.tsx` |
+| Brand story copy | `app/about/page.tsx` |
 
 ## Payments (Paystack)
 
@@ -59,7 +61,9 @@ The store runs in two modes:
 
 ### What's in the database
 
-Everything is in one migration, `supabase/migrations/20261221000000_store.sql`:
+The schema is in `supabase/migrations/`: `…_store.sql`, then `…_product_brand.sql` (adds the maker's name to products).
+Until the second one has run, everything works except saving a brand.
+
 
 | Table | Holds | Who can read / write |
 | --- | --- | --- |
@@ -124,9 +128,8 @@ the same deployment as the shop; `middleware.ts` sends each host to its part. On
 ## Structure
 
 ```
-app/                     routes (home, shop, shop/[category], product/[slug], checkout, order/[ref], about, contact, faq, shipping, api/*)
-components/home          hero, category showcase, bestsellers, ritual, signature scent, new arrivals, sets, story
-components/three         HeroStage — cinematic R3F hero (refractive glass flacon, scroll-driven), lazy-loaded with an SVG fallback
+app/                     routes (home, shop, shop/[category], brands, product/[slug], checkout, order/[ref], about, contact, faq, shipping, api/*)
+components/home          promo banner, categories, bestsellers, brands, new in, sets, delivery facts
 components/product       PackShot, ProductCard, QuickView, PurchaseControls, ProductDetail
 components/cart          CartDrawer, Checkout
 components/shop          ShopView (search, filters, sort)
@@ -139,4 +142,7 @@ scripts/                 db:seed and admin:create
 reference/               the competitor screenshots supplied as reference
 ```
 
-Motion respects `prefers-reduced-motion` (3D stops animating, GSAP reveals and pinning are skipped).
+**Brands:** set each product's brand in the dashboard. The Brands menu, the `/brands` page, the brand filter and "Shop by brand" appear once
+products from two or more brands are in the shop.
+
+Motion respects `prefers-reduced-motion`.

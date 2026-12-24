@@ -17,6 +17,25 @@ export function getCategories() {
 export function getCategory(slug: string) {
   return categoriesNow().find((c) => c.slug === slug);
 }
+export const brandSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+/** The brands in the shop, A to Z, with how many products each has. */
+export function getBrands() {
+  const m = new Map<string, { slug: string; name: string; count: number }>();
+  for (const p of productsNow()) {
+    if (!p.brand) continue;
+    const slug = brandSlug(p.brand) || p.brand;
+    const b = m.get(slug);
+    if (b) b.count++;
+    else m.set(slug, { slug, name: p.brand, count: 1 });
+  }
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
 export function getProducts() {
   return productsNow();
 }
@@ -70,12 +89,13 @@ export function searchProducts(q: string) {
   return productsNow()
     .map((p) => {
       const cat = getCategory(p.category)?.name ?? "";
-      const hay = `${p.name} ${cat} ${p.summary} ${p.description}`.toLowerCase();
+      const hay = `${p.brand ?? ""} ${p.name} ${cat} ${p.summary} ${p.description}`.toLowerCase();
       let score = 0;
       for (const w of words) {
         if (!hay.includes(w)) return null;
         if (p.name.toLowerCase().includes(w)) score += 3;
         if (cat.toLowerCase().includes(w)) score += 2;
+        if (p.brand?.toLowerCase().includes(w)) score += 3;
         score += 1;
       }
       return { p, score };

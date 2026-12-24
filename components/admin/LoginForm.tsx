@@ -33,7 +33,7 @@ export function LoginForm({ next }: { next: string }) {
         <label htmlFor="login-password" className="mb-1.5 block text-[12px] tracking-wide text-ink">Password</label>
         <input id="login-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="field h-11" />
       </div>
-      {error && <p role="alert" className="text-[13px] text-[#e7957f]">{error}</p>}
+      {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary h-12 w-full gap-2 text-[12px]">
         {busy && <Loader2 size={15} className="animate-spin" />} Sign in
       </button>

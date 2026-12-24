@@ -31,7 +31,7 @@ export function CartDrawer() {
       {open && (
         <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Shopping bag">
           <motion.div
-            className="absolute inset-0 bg-night/75 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -45,8 +45,8 @@ export function CartDrawer() {
             className="absolute right-0 top-0 flex h-full w-full max-w-[460px] flex-col border-l border-gold/20 bg-cream shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-espresso/10 px-6 py-5">
-              <h2 className="display text-[28px]">
-                Your bag <span className="font-sans text-[13px] tracking-normal text-clay">({count})</span>
+              <h2 className="display text-[22px]">
+                Your bag <span className="text-[14px] font-normal text-clay">({count})</span>
               </h2>
               <button onClick={() => setOpen(false)} aria-label="Close bag" className="-mr-2 p-2">
                 <X size={22} strokeWidth={1.3} />
@@ -62,8 +62,8 @@ export function CartDrawer() {
                     <>Your order qualifies for free delivery</>
                   )}
                 </p>
-                <div className="mt-2 h-[2px] w-full bg-espresso/10">
-                  <motion.div className="h-full bg-gradient-to-r from-gold to-sand" initial={false} animate={{ width: `${progress * 100}%` }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} />
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-espresso/10">
+                  <motion.div className="h-full bg-promo" initial={false} animate={{ width: `${progress * 100}%` }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} />
                 </div>
               </div>
             )}
@@ -71,8 +71,8 @@ export function CartDrawer() {
             <div className="flex-1 overflow-y-auto px-6">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center py-16 text-center">
-                  <p className="display text-[34px]">Your bag is empty</p>
-                  <p className="mt-3 max-w-[260px] text-[14px] text-clay">Not sure where to start? Our bestsellers are the easiest way in.</p>
+                  <p className="display text-[22px]">Your bag is empty</p>
+                  <p className="mt-3 max-w-[260px] text-[14px] text-clay">Add something and it will show up here.</p>
                   <div className="mt-8 flex flex-col gap-3">
                     <Link href="/shop?tag=bestseller" onClick={() => setOpen(false)} className="btn-primary">Shop bestsellers</Link>
                     <Link href="/shop" onClick={() => setOpen(false)} className="btn-ghost">Browse all</Link>
@@ -93,7 +93,7 @@ export function CartDrawer() {
                         <Link
                           href={i.href}
                           onClick={() => setOpen(false)}
-                          className="relative grid h-[110px] w-[88px] shrink-0 place-items-center"
+                          className="relative grid h-[92px] w-[88px] shrink-0 overflow-hidden rounded-md place-items-center"
                           style={{ background: getCategory(i.product.category)?.tone }}
                         >
                           <ProductThumb product={i.product} className="h-[92%] w-auto" />
@@ -101,8 +101,9 @@ export function CartDrawer() {
                         <div className="flex min-w-0 flex-1 flex-col">
                           <div className="flex justify-between gap-3">
                             <div className="min-w-0">
+                              {i.product.brand && <p className="truncate text-[13px] font-bold text-espresso">{i.product.brand}</p>}
                               <p className="truncate text-[15px] text-espresso">{i.product.name}</p>
-                              <p className="text-[12px] tracking-wide text-clay">{i.variant.label}</p>
+                              <p className="text-[13px] text-clay">{i.variant.label}</p>
                               {i.bundleItems && <p className="mt-0.5 text-[11px] leading-snug text-clay/80">{i.bundleItems.map((b) => b.name).join(" · ")}</p>}
                             </div>
                             <p className="text-[14px] text-espresso">{naira(i.total)}</p>
@@ -140,7 +141,7 @@ export function CartDrawer() {
                         <p className="mt-2 truncate text-[13px] text-espresso">{p.name}</p>
                         <div className="mt-1 flex items-center justify-between">
                           <span className="text-[12px] text-clay">{naira(defaultVariant(p).price)}</span>
-                          <button onClick={() => add(p.id, defaultVariant(p).id)} className="text-[11px] font-medium tracking-[0.16em] text-espresso uppercase underline underline-offset-4">
+                          <button onClick={() => add(p.id, defaultVariant(p).id)} className="text-[14px] font-semibold text-espresso underline underline-offset-4">
                             Add
                           </button>
                         </div>
@@ -161,7 +162,7 @@ export function CartDrawer() {
                 <Link href="/checkout" onClick={() => setOpen(false)} className="btn-primary mt-4 w-full">
                   Checkout <ArrowRight size={14} />
                 </Link>
-                <button onClick={() => setOpen(false)} className="mt-3 w-full text-center text-[12px] tracking-[0.16em] text-clay uppercase">
+                <button onClick={() => setOpen(false)} className="mt-3 w-full text-center text-[14px] text-clay">
                   Continue shopping
                 </button>
               </div>

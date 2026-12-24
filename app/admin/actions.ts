@@ -87,6 +87,7 @@ export async function adjustStock(productId: string, variantId: string, delta: n
 export interface ProductInput {
   id?: string;
   name: string;
+  brand: string;
   category: string;
   summary: string;
   description: string;
@@ -104,6 +105,7 @@ export async function saveProduct(input: ProductInput) {
   return run(async () => {
     const db = await admin();
     const name = String(input.name ?? "").trim().slice(0, 120);
+    const brand = String(input.brand ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
     const summary = String(input.summary ?? "").trim().slice(0, 200);
     const description = String(input.description ?? "").trim().slice(0, 4000);
     if (!name) throw new Error("Give the product a name.");
@@ -141,8 +143,15 @@ export async function saveProduct(input: ProductInput) {
       id = `p-${slug.slice(0, 40)}-${randomBytes(2).toString("hex")}`;
     }
 
-    const row = { id, slug, name, category: input.category, summary, description: description || summary, form: input.form, color: input.color, accent: input.accent, images, tags, in_stock: Boolean(input.inStock), published: Boolean(input.published) };
-    const { error: pErr } = input.id ? await db.from("products").update(row).eq("id", id) : await db.from("products").insert({ ...row, position: -1 });
+    const row = { id, slug, name, brand, category: input.category, summary, description: description || summary, form: input.form, color: input.color, accent: input.accent, images, tags, in_stock: Boolean(input.inStock), published: Boolean(input.published) };
+    const write = (r: Partial<typeof row>) => (input.id ? db.from("products").update(r).eq("id", id!) : db.from("products").insert({ ...r, position: -1 }));
+    let { error: pErr } = await write(row);
+    if (pErr?.code === "PGRST204" && pErr.message.includes("'brand'")) {
+      // The database hasn't had the product_brand migration yet.
+      if (brand) throw new Error("Brands can't be saved yet: the database needs the latest update (supabase/migrations, product_brand).");
+      const { brand: _unset, ...rest } = row;
+      ({ error: pErr } = await write(rest));
+    }
     if (pErr) throw new Error(pErr.message);
 
     // Sizes: keep ids of existing sizes (orders refer to them), give new ones unique ids.

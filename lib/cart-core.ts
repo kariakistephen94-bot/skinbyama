@@ -19,7 +19,7 @@ export function resolveLines(lines: CartLine[]): ResolvedLine[] {
         const lead = bundle.items[0];
         return {
           ...l,
-          product: { ...lead, id: bundle.id, name: bundle.name, inStock: bundleInStock(bundle.items) },
+          product: { ...lead, id: bundle.id, name: bundle.name, brand: undefined, inStock: bundleInStock(bundle.items) },
           variant: { id: "set", label: `Set of ${bundle.items.length}`, price: bundle.price },
           total: bundle.price * l.quantity,
           href: "/#bundles",

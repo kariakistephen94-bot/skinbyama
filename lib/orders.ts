@@ -80,6 +80,9 @@ async function checkStock(items: ResolvedLine[]) {
   }
 }
 
+/** "Maker Product", as shown on orders, emails and receipts. */
+const fullName = (p: { name: string; brand?: string }) => (p.brand && !p.name.toLowerCase().startsWith(p.brand.toLowerCase()) ? `${p.brand} ${p.name}` : p.name);
+
 export async function createOrder(lines: CartLine[], zone: Zone, customer: Customer) {
   // Never drop a sold-out item silently: the shopper would get a smaller order than the one they saw.
   const soldOut = resolveLines(lines).find((i) => i.product.inStock === false || i.variant.soldOut);
@@ -93,7 +96,7 @@ export async function createOrder(lines: CartLine[], zone: Zone, customer: Custo
     status: "pending_payment",
     customer,
     zone,
-    lines: q.items.map((i) => ({ name: i.product.name, variant: i.variant.label, quantity: i.quantity, unitPrice: i.variant.price, total: i.total })),
+    lines: q.items.map((i) => ({ name: fullName(i.product), variant: i.variant.label, quantity: i.quantity, unitPrice: i.variant.price, total: i.total })),
     subtotal: q.subtotal,
     shipping: q.shipping,
     total: q.total,
@@ -119,7 +122,7 @@ export async function createOrder(lines: CartLine[], zone: Zone, customer: Custo
       p_lines: q.items.map((i) => ({
         product_id: i.product.id,
         variant_id: i.variant.id,
-        name: i.product.name,
+        name: fullName(i.product),
         variant_label: i.variant.label,
         category: i.isBundle ? "sets" : i.product.category,
         quantity: i.quantity,

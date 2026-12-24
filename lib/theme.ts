@@ -1,10 +1,10 @@
-/** Light / dark theme. Dark is the brand default; the choice is remembered in localStorage. */
+/** Light / dark theme. Light is the default (set on <html> in app/layout.tsx); the choice is remembered in localStorage. */
 export type Theme = "light" | "dark";
 export const THEME_KEY = "sba-theme";
-export const THEME_COLORS: Record<Theme, string> = { dark: "#1a0f07", light: "#f6efe4" };
+export const THEME_COLORS: Record<Theme, string> = { dark: "#161413", light: "#ffffff" };
 
-/** Runs in <head> before the page paints, so a saved light theme never flashes dark. */
-export const themeScript = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"){document.documentElement.setAttribute("data-theme","light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","${THEME_COLORS.light}")}}catch(e){}})();`;
+/** Runs in <head> before the page paints, so a saved dark theme never flashes light. */
+export const themeScript = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="dark"){document.documentElement.removeAttribute("data-theme");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","${THEME_COLORS.dark}")}}catch(e){}})();`;
 
 export function applyTheme(t: Theme) {
   const root = document.documentElement;

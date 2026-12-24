@@ -59,15 +59,15 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
   if (!items.length)
     return (
       <div className="container-x flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
-        <h1 className="display text-[56px]">Your bag is empty</h1>
-        <p className="mt-3 text-[15px] text-clay">Add something you love, then come back to check out.</p>
+        <h1 className="display text-[30px]">Your bag is empty</h1>
+        <p className="mt-3 text-[15px] text-clay">Add something to your bag, then come back to check out.</p>
         <Link href="/shop" className="btn-primary mt-8">Continue shopping</Link>
       </div>
     );
 
   return (
     <div className="container-x py-12 lg:py-16">
-      <h1 className="display text-[clamp(2.8rem,6vw,5rem)]">Checkout</h1>
+      <h1 className="display text-[clamp(2rem,4.4vw,3rem)]">Checkout</h1>
       <form onSubmit={submit} className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
         <div className="space-y-12">
           <Section n="1" title="Contact">
@@ -115,16 +115,16 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
         {/* Summary */}
         <aside className="lg:sticky lg:top-[100px] lg:self-start">
           <div className="bg-cream p-6 lg:p-8">
-            <p className="eyebrow mb-6">Order summary</p>
+            <p className="mb-4 text-[18px] font-bold text-espresso">Order summary</p>
             <ul className="divide-y divide-espresso/10">
               {items.map((i) => (
                 <li key={`${i.productId}:${i.variantId}`} className="flex gap-4 py-4">
-                  <div className="relative grid h-20 w-16 shrink-0 place-items-center" style={{ background: getCategory(i.product.category)?.tone }}>
+                  <div className="relative grid h-20 w-20 shrink-0 overflow-hidden rounded-md place-items-center" style={{ background: getCategory(i.product.category)?.tone }}>
                     <ProductThumb product={i.product} className="h-[90%] w-auto" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex justify-between gap-2">
-                      <p className="truncate text-[14px] text-espresso">{i.product.name}</p>
+                      <p className="min-w-0 truncate text-[14px] text-espresso">{i.product.brand && <span className="block truncate text-[13px] font-bold">{i.product.brand}</span>}{i.product.name}</p>
                       <p className="text-[14px]">{naira(i.total)}</p>
                     </div>
                     <p className="text-[12px] text-clay">{i.variant.label}</p>
@@ -139,8 +139,8 @@ export function Checkout({ paymentsEnabled }: { paymentsEnabled: boolean }) {
               <div className="flex justify-between border-t border-espresso/10 pt-3 text-[17px] text-espresso"><dt>Total</dt><dd className="font-medium">{naira(total)}</dd></div>
             </dl>
             {error && (
-              <div role="alert" className="mt-5 flex gap-3 border border-[#e7957f]/40 bg-[#e7957f]/[0.07] p-4 text-[13px] leading-relaxed text-ink">
-                <AlertCircle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-[#e7957f]" />
+              <div role="alert" className="mt-5 flex gap-3 border border-danger/40 bg-danger/[0.07] p-4 text-[13px] leading-relaxed text-ink">
+                <AlertCircle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-danger" />
                 <p>{error}</p>
               </div>
             )}
@@ -162,8 +162,7 @@ function Section({ n, title, children }: { n: string; title: string; children: R
   return (
     <fieldset>
       <legend className="mb-6 flex items-baseline gap-4">
-        <span className="text-[11px] tracking-[0.24em] text-clay">{n.padStart(2, "0")}</span>
-        <span className="display text-[34px]">{title}</span>
+        <span className="display text-[22px]">{n}. {title}</span>
       </legend>
       {children}
     </fieldset>

@@ -44,11 +44,11 @@ export function ContactForm() {
       <label className="block"><span className="mb-1.5 block text-[12px] text-clay">Email *</span><input className="field" type="email" required value={form.email} onChange={set("email")} autoComplete="email" /></label>
       <label className="block sm:col-span-2"><span className="mb-1.5 block text-[12px] text-clay">Topic</span>
         <select className="field cursor-pointer" value={form.topic} onChange={set("topic")}>
-          {["General question", "An existing order", "Product feedback", "Ingredients & allergies", "Wholesale & partnerships"].map((t) => <option key={t}>{t}</option>)}
+          {["General question", "An existing order", "Product feedback", "Request a product or brand", "Ingredients & allergies", "Wholesale & partnerships"].map((t) => <option key={t}>{t}</option>)}
         </select>
       </label>
       <label className="block sm:col-span-2"><span className="mb-1.5 block text-[12px] text-clay">Message *</span><textarea className="field h-40 py-3" required minLength={5} value={form.message} onChange={set("message")} /></label>
-      {state === "error" && <p role="alert" className="text-[13px] text-[#e7957f] sm:col-span-2">{err}</p>}
+      {state === "error" && <p role="alert" className="text-[13px] text-danger sm:col-span-2">{err}</p>}
       <button disabled={state === "busy"} className="btn-primary w-fit">{state === "busy" && <Loader2 size={15} className="animate-spin" />} Send message</button>
     </form>
   );

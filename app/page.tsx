@@ -1,19 +1,18 @@
 import { Hero } from "@/components/home/Hero";
-import { CategoryShowcase } from "@/components/home/CategoryShowcase";
-import { Bestsellers, Bundles, NewArrivals, Ritual, SignatureScent, StoryTeaser, TrustStrip } from "@/components/home/Sections";
+import { Brands, Bundles, Categories, Services, TaggedProducts } from "@/components/home/Sections";
+import { loadCatalog } from "@/lib/supabase/catalog";
 
-export default function Home() {
+export default async function Home() {
+  await loadCatalog();
   return (
     <>
       <Hero />
-      <TrustStrip />
-      <CategoryShowcase />
-      <Bestsellers />
-      <Ritual />
-      <SignatureScent />
-      <NewArrivals />
+      <Categories />
+      <TaggedProducts tag="bestseller" title="Bestsellers" />
+      <Brands />
+      <TaggedProducts tag="new" title="New in" />
       <Bundles />
-      <StoryTeaser />
+      <Services />
     </>
   );
 }

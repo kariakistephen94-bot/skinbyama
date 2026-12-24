@@ -39,6 +39,7 @@ await insert(
     id: p.id,
     slug: p.slug,
     name: p.name,
+    ...(p.brand ? { brand: p.brand } : {}),
     category: p.category,
     summary: p.summary,
     description: p.description,

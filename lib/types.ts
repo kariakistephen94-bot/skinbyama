@@ -40,6 +40,8 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  /** The company that makes it, e.g. "Acme". Skin by Ama is the shop, not the maker. */
+  brand?: string;
   category: CategorySlug;
   /** One-line summary for cards */
   summary: string;

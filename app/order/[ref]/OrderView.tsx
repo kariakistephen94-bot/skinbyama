@@ -37,7 +37,7 @@ export function OrderView({ orderRef, saved }: { orderRef: string; saved?: Order
     return (
       <div className="container-x max-w-3xl py-24">
         <p className="eyebrow">Order {orderRef}</p>
-        <h1 className="display mt-4 text-[clamp(2.6rem,6vw,4.6rem)]">We can&apos;t show this order here.</h1>
+        <h1 className="display mt-4 text-[clamp(2rem,4.4vw,3rem)]">We can&apos;t show this order here.</h1>
         <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink/75">
           Order details are only shown in the browser that placed the order. If you have a question about it, get in touch and quote the reference above.
         </p>

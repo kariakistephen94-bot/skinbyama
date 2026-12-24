@@ -19,6 +19,7 @@ export function PackShot({
   form,
   color,
   accent,
+  brand,
   label,
   angle = "front",
   className,
@@ -26,12 +27,15 @@ export function PackShot({
   form: PackForm;
   color: string;
   accent: string;
+  /** The maker's name for the label. Left off when not known. */
+  brand?: string;
   label: string;
   angle?: "front" | "detail" | "side";
   className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
   const id = (n: string) => `${n}-${uid}`;
+  const maker = (brand ?? "").toUpperCase().slice(0, 14);
   const short = label.split(" ").slice(0, 2).join(" ");
   // Normalise visual weight so short packs (jars, bars) don't look lost in the frame
   const mass: Record<PackForm, number> = { pump: 1, jar: 1.22, bar: 1.32, tub: 1.08, flacon: 1.05, stick: 1, mist: 1, tube: 1 };
@@ -50,21 +54,21 @@ export function PackShot({
         x={x + w / 2}
         y={y + h * 0.3}
         textAnchor="middle"
-        fontFamily="var(--font-display), Georgia, serif"
-        fontSize={small ? 9 : 12}
-        letterSpacing={small ? 2 : 3}
+        fontFamily="var(--font-manrope), sans-serif"
+        fontSize={small ? 8 : 10}
+        letterSpacing={0.5}
         fill={accent === "#fbf8f3" ? "#3b2410" : accent}
       >
-        SKIN BY AMA
+        {maker}
       </text>
       <line x1={x + w * 0.3} x2={x + w * 0.7} y1={y + h * 0.42} y2={y + h * 0.42} stroke={accent} strokeOpacity={0.35} />
       <text
         x={x + w / 2}
         y={y + h * 0.66}
         textAnchor="middle"
-        fontFamily="var(--font-display), Georgia, serif"
-        fontStyle="italic"
-        fontSize={small ? 11 : 15}
+        fontFamily="var(--font-manrope), sans-serif"
+        fontWeight={600}
+        fontSize={small ? 8.5 : 11}
         fill="#3b2410"
       >
         {short}
@@ -104,17 +108,17 @@ export function PackShot({
               x={200}
               y={358}
               textAnchor="middle"
-              fontFamily="var(--font-display), Georgia, serif"
-              fontSize={18}
-              letterSpacing={6}
+              fontFamily="var(--font-manrope), sans-serif"
+              fontSize={14}
+              letterSpacing={3}
               fill="#000"
               opacity={0.18}
             >
-              AMA
+              {maker}
             </text>
             <rect x={150} y={392} width={100} height={22} fill="#fbf8f3" opacity={0.9} />
-            <text x={200} y={407} textAnchor="middle" fontFamily="var(--font-display), Georgia, serif" fontSize={9} letterSpacing={2.4} fill="#3b2410">
-              SKIN BY AMA
+            <text x={200} y={407} textAnchor="middle" fontFamily="var(--font-manrope), sans-serif" fontSize={7.5} letterSpacing={0.5} fill="#3b2410">
+              {short.toUpperCase()}
             </text>
           </>
         );

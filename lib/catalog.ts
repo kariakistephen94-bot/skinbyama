@@ -4,7 +4,7 @@
  * IMPORTANT: This file is the single source of product data until a commerce
  * backend is connected (see lib/commerce.ts). Product names, prices and copy
  * below are PLACEHOLDERS composed for the design build — replace them with the
- * brand's real catalogue before launch. Ingredients, usage directions and
+ * real products the shop stocks, each with its maker in `brand`, before launch. Ingredients, usage directions and
  * reviews are intentionally left empty: add them only once verified against
  * the physical packaging.
  */
@@ -64,7 +64,7 @@ export const categories: Category[] = [
     name: "Deodorants",
     tagline: "For long days",
     description:
-      "Smooth-gliding sticks for long Lagos days, in scents that sit well with the rest of the collection.",
+      "Smooth-gliding sticks for long Lagos days, in clean and warm scents.",
     tone: stage("#3f2f22", "#1a120b"),
     form: "stick",
   },
@@ -90,7 +90,7 @@ export const products: Product[] = [
     category: "lotions",
     summary: "The everyday lotion. Silky, light and easy.",
     description:
-      "The one we would keep if we could keep only one. Golden Hour is a fluid, silky lotion that spreads easily and leaves skin feeling soft and comfortable. Made for every day, and for the step you never skip.",
+      "Golden Hour is a fluid, silky lotion that spreads easily and leaves skin feeling soft and comfortable. Made for every day, and for the step you never skip.",
     variants: [
       { id: "250", label: "250ml", price: 9500 },
       { id: "500", label: "500ml", price: 16500 },
@@ -163,7 +163,7 @@ export const products: Product[] = [
     slug: "midnight-rich-body-butter",
     name: "Midnight Rich Body Butter",
     category: "body-creams",
-    summary: "Our richest texture, for the end of the day.",
+    summary: "A rich, dense butter for the end of the day.",
     description:
       "When you want something richer, reach for Midnight. A dense, velvety butter that softens with the warmth of your hands. The last thing on before bed.",
     variants: [{ id: "250", label: "250g", price: 14500 }],
@@ -284,12 +284,12 @@ export const products: Product[] = [
   // ── Perfumes ─────────────────────────────────────────
   p({
     id: "p-prf-01",
-    slug: "ama-eau-de-parfum",
-    name: "Ama Eau de Parfum",
+    slug: "amber-wood-eau-de-parfum",
+    name: "Amber Wood Eau de Parfum",
     category: "perfumes",
-    summary: "The house scent. Warm, polished, worn close.",
+    summary: "A warm, woody scent worn close to the skin.",
     description:
-      "The scent of the house. Ama is warm and polished, made to sit close to the skin: the kind of scent someone notices only when they lean in.",
+      "Warm and woody, and made to sit close to the skin: the kind of scent someone notices only when they lean in.",
     variants: [
       { id: "50", label: "50ml", price: 45000 },
       { id: "100", label: "100ml", price: 72000 },
@@ -358,7 +358,7 @@ export const products: Product[] = [
     category: "deodorants",
     summary: "A smooth stick with a soft, warm, ambery scent.",
     description:
-      "A soft, warm, ambery scent that sits well under Ama Eau de Parfum. Glides on smoothly and quietly.",
+      "A soft, warm, ambery scent that sits well under a warm perfume. Glides on smoothly and quietly.",
     variants: [{ id: "75", label: "75g", price: 6500 }],
     form: "stick",
     color: "#B8875A",
@@ -425,17 +425,17 @@ export const products: Product[] = [
 export const bundles: Bundle[] = [
   {
     id: "b-01",
-    slug: "golden-hour-ritual",
-    name: "The Golden Hour Ritual",
-    description: "Lotion, mist and the house scent. Three layers, one finish.",
+    slug: "golden-hour-set",
+    name: "Golden Hour Set",
+    description: "A lotion, a body mist and a perfume.",
     productIds: ["p-lot-01", "p-spr-01", "p-prf-01"],
     price: 58000,
   },
   {
     id: "b-02",
     slug: "evening-unwind-set",
-    name: "The Evening Unwind Set",
-    description: "A black clay bar and our richest butter, for the slow end of the day.",
+    name: "Evening Set",
+    description: "A clay soap bar and a rich body butter.",
     productIds: ["p-sop-01", "p-crm-02"],
     price: 17500,
   },
@@ -443,7 +443,7 @@ export const bundles: Bundle[] = [
 
 export const brand = {
   name: "Skin by Ama",
-  tagline: "Skin, in good hands.",
+  tagline: "Body care, perfume and supplements, delivered across Nigeria.",
   email: "hello@skinbyama.com", // placeholder — replace with the real address
   phone: "", // add the brand's real number before launch
   whatsapp: "", // e.g. "2348000000000"

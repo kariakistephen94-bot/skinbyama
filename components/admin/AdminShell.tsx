@@ -111,7 +111,7 @@ function TabBar() {
       <AnimatePresence>
         {more && (
           <div className="fixed inset-0 z-[35] lg:hidden" role="dialog" aria-modal="true" aria-label="More">
-            <motion.div className="absolute inset-0 bg-night/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMore(false)} />
+            <motion.div className="absolute inset-0 bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMore(false)} />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}

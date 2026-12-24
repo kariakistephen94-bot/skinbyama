@@ -85,7 +85,7 @@ export function SettingsForm({ initial }: { initial: Editable }) {
         </div>
       </section>
 
-      {error && <p role="alert" className="text-[13px] text-[#e7957f]">{error}</p>}
+      {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary h-12 gap-2 px-8 text-[12px]">
         {busy && <Loader2 size={15} className="animate-spin" />} Save settings
       </button>

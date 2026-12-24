@@ -1,33 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  /* Dark tonal system, continuous with the hero.
-     Surfaces, deepest → lifted */
-  --color-night: #110904;
-  --color-bone: #1a0f07;   /* page */
-  --color-cream: #22150b;  /* surface */
-  --color-linen: #2c1b0e;  /* raised panel */
-  --color-umber: #3a2515;  /* highest surface / hover */
+  /* Dark theme. Surfaces, deepest → lifted */
+  --color-night: #0f0d0c;
+  --color-bone: #161413;   /* page */
+  --color-cream: #201d1b;  /* surface */
+  --color-linen: #2a2623;  /* raised panel, behind products */
+  --color-umber: #383330;  /* highest surface / hover */
   /* Foreground, strongest → quietest */
-  --color-espresso: #f3e9d9; /* headings, primary fills */
-  --color-ink: #e6d9c4;      /* body copy */
-  --color-cocoa: #d2b98f;    /* italic accents */
-  --color-clay: #a88b6a;     /* muted / eyebrow */
+  --color-espresso: #f7f3ef; /* headings, primary fills */
+  --color-ink: #ddd6cf;      /* body copy */
+  --color-cocoa: #e0b878;
+  --color-clay: #a89e95;     /* muted */
   /* Accent */
-  --color-sand: #d6b98a;     /* champagne */
-  --color-gold: #c39a5b;     /* metallic lines */
+  --color-sand: #eebf6a;
+  --color-gold: #c39a5b;     /* lines */
   --color-series: #d0a05a;   /* chart series, ≥3:1 on surfaces */
+  --color-promo: #f7b733;    /* marigold: delivery strip, offers. Same in both themes */
+  --color-promo-ink: #24160b;
+  --color-danger: #f0957f;
 
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-marquee: marquee 40s linear infinite;
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
 }
 
 :root {
@@ -39,37 +34,26 @@
    Chosen with the switcher (components/ThemeToggle.tsx) and stored in localStorage. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-night: #fdf8f1;
-  --color-bone: #f6efe4;   /* page */
-  --color-cream: #fffbf5;  /* surface */
-  --color-linen: #efe5d6;  /* raised panel */
-  --color-umber: #e4d6c2;  /* highest surface / hover */
+  --color-night: #ffffff;
+  --color-bone: #ffffff;   /* page */
+  --color-cream: #f8f6f4;  /* surface */
+  --color-linen: #f1eeeb;  /* raised panel, behind products */
+  --color-umber: #e4dfda;  /* highest surface / hover */
   --color-espresso: #24160b; /* headings, primary fills */
-  --color-ink: #3a2818;      /* body copy */
-  --color-cocoa: #8a5a2c;    /* italic accents */
-  --color-clay: #74593f;     /* muted / eyebrow */
-  --color-sand: #8f6229;     /* accent */
+  --color-ink: #43382f;      /* body copy */
+  --color-cocoa: #8a5a2c;
+  --color-clay: #6b6058;     /* muted */
+  --color-sand: #85520f;     /* accent */
   --color-gold: #b48a4e;     /* lines */
   --color-series: #a06d32;
+  --color-danger: #b3361b;
 }
 
-/* Product "stages" — the soft spotlight behind products, banners and the hero.
-   Dark: a warm low-lit room. Light: a sunlit studio. */
-:root {
-  --stage: radial-gradient(110% 90% at 50% 32%, #4a2f1b 0%, #1d1108 80%);
-  --stage-hero: radial-gradient(120% 80% at 70% 40%, #4a2c15 0%, #2a1709 45%, #140a04 100%);
-  --shadow-deep: rgba(0, 0, 0, 0.75);
-}
-:root[data-theme="light"] {
-  --stage: radial-gradient(110% 90% at 50% 32%, #fffaf2 0%, #ecdfcb 82%);
-  --stage-hero: radial-gradient(120% 80% at 70% 40%, #fffaf3 0%, #f4e9da 45%, #e9dac4 100%);
-  --shadow-deep: rgba(92, 58, 26, 0.22);
-}
-.stage { background: var(--stage); }
-.stage-hero { background: var(--stage-hero); }
-/* Category tones are dark gradients set inline (some come from the database);
-   in the light theme every one of them becomes the light stage. */
-:root[data-theme="light"] [style*="radial-gradient"] { background: var(--stage) !important; }
+/* Category tones are gradients set inline (some come from the database). A shop of many brands
+   needs one quiet backdrop for every product, so they are all replaced by a flat panel. */
+[style*="radial-gradient"] { background: var(--color-linen) !important; }
+:root { --shadow-deep: rgba(0, 0, 0, 0.6); }
+:root[data-theme="light"] { --shadow-deep: rgba(36, 22, 11, 0.18); }
 
 /* Theme-specific artwork (logo, switcher icon). These rules only hide, so elements keep their display. */
 :root:not([data-theme="light"]) :is(.on-light-only, .in-light-theme) { display: none; }
@@ -94,7 +78,6 @@ html {
 body {
   background: var(--color-bone);
   color: var(--color-ink);
-  background-image: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--color-gold) 6%, transparent), transparent 60%);
   font-family: var(--font-sans);
 }
 
@@ -108,14 +91,13 @@ body {
   @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12;
 }
 @utility eyebrow {
-  @apply text-[11px] font-medium uppercase tracking-[0.28em] text-clay;
+  @apply text-[13px] font-medium text-clay;
 }
 @utility display {
-  font-family: var(--font-display);
-  @apply font-light leading-[0.95] tracking-[-0.01em] text-espresso;
+  @apply font-bold leading-[1.1] tracking-[-0.025em] text-espresso;
 }
 @utility btn {
-  @apply relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden px-7 text-[13px] font-medium uppercase tracking-[0.18em] transition-colors duration-500 ease-[var(--ease-luxe)] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-md px-6 text-[14px] font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
   @apply btn bg-espresso text-night hover:bg-sand;
@@ -132,7 +114,7 @@ body {
   &:hover, &:focus-visible { background-size: 100% 1px; }
 }
 @utility field {
-  @apply h-12 w-full min-w-0 max-w-full border border-espresso/15 bg-night/50 px-4 text-[16px] sm:text-[15px] text-ink outline-none transition-colors placeholder:text-clay/70 focus:border-sand [&>option]:bg-cream;
+  @apply h-12 w-full min-w-0 max-w-full rounded-md border border-espresso/15 bg-night/50 px-4 text-[16px] sm:text-[15px] text-ink outline-none transition-colors placeholder:text-clay/70 focus:border-sand [&>option]:bg-cream;
 }
 
 /* Focus visible for keyboard users */
@@ -143,17 +125,6 @@ body {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
-
-/* Grain overlay for an editorial, printed feel */
-.grain::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

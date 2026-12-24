@@ -13,7 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   await loadCatalog();
   const p = getProduct((await params).slug);
   if (!p) return {};
-  return { title: p.name, description: p.summary, openGraph: { title: p.name, description: p.summary } };
+  const title = p.brand ? `${p.brand} ${p.name}` : p.name;
+  return { title, description: p.summary, openGraph: { title, description: p.summary } };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -25,12 +26,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     "@type": "Product",
     name: product.name,
     description: product.description,
-    brand: { "@type": "Brand", name: "Skin by Ama" },
+    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "NGN",
       lowPrice: fromPrice(product),
       highPrice: Math.max(...product.variants.map((v) => v.price)),
+      seller: { "@type": "Organization", name: "Skin by Ama" },
       availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     },
   };

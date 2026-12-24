@@ -13,6 +13,7 @@ export interface ProductRow {
   id: string;
   slug: string;
   name: string;
+  brand?: string | null; // missing until the product_brand migration has run
   category: string;
   summary: string;
   description: string;
@@ -62,6 +63,7 @@ export function toProduct(r: ProductRow): Product {
     id: r.id,
     slug: r.slug,
     name: r.name,
+    ...(r.brand?.trim() ? { brand: r.brand.trim() } : {}),
     category: r.category as CategorySlug,
     summary: r.summary,
     description: r.description,
