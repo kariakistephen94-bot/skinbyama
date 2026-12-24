@@ -36,14 +36,14 @@ function NavLinks() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 text-[14px] transition-colors",
-                active ? "bg-linen text-espresso shadow-[inset_2px_0_0_var(--color-gold)]" : "text-clay hover:bg-cream hover:text-espresso"
+                "flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] transition-colors",
+                active ? "bg-linen font-semibold text-espresso" : "text-clay hover:bg-cream hover:text-espresso"
               )}
             >
               <Icon size={17} strokeWidth={1.5} />
               {label}
               {href === "/admin/inbox" && unread > 0 && (
-                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-sand px-1.5 text-[10.5px] font-semibold text-night tabular-nums">{unread}</span>
+                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-promo px-1.5 text-[12px] font-bold text-promo-ink tabular-nums">{unread}</span>
               )}
             </Link>
           </li>
@@ -69,7 +69,7 @@ function LiveNote() {
   return (
     <div className="space-y-2 border border-espresso/10 p-3 text-[12px] leading-relaxed text-ink/80">
       <p className="flex items-center gap-2 font-medium text-espresso">
-        <span className="h-2 w-2 rounded-full bg-[#0aac23]" aria-hidden /> Live store
+        <span className="h-2 w-2 rounded-full bg-ok" aria-hidden /> Live store
       </p>
       {user && <p className="truncate text-clay">{user.email}</p>}
       <SignOutButton className="inline-flex items-center gap-1.5 text-clay transition-colors hover:text-espresso" />
@@ -124,7 +124,7 @@ function TabBar() {
               className="absolute inset-x-0 bottom-0 rounded-t-[22px] border-t border-gold/20 bg-cream px-4 pb-[calc(env(safe-area-inset-bottom)+84px)] pt-3"
             >
               <span className="mx-auto mb-4 block h-1 w-10 rounded-full bg-espresso/20" aria-hidden />
-              <p className="mb-3 px-2 text-[11px] tracking-[0.2em] text-clay uppercase">More</p>
+              <p className="mb-3 px-2 text-[12px] text-clay">More</p>
               <ul className="overflow-hidden rounded-2xl bg-linen">
                 {[
                   { href: "/admin/products?new=1", label: "Add product", note: "Name, sizes, prices and photo", Icon: PackagePlus },
@@ -172,7 +172,7 @@ function TabBar() {
                   <span className="relative">
                     <Icon size={21} strokeWidth={active ? 1.9 : 1.5} className={active ? "text-sand" : undefined} />
                     {href === "/admin/orders" && toShip > 0 && (
-                      <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-sand px-1 text-[9.5px] font-semibold text-night tabular-nums">{toShip}</span>
+                      <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-promo px-1 text-[10px] font-bold text-promo-ink tabular-nums">{toShip}</span>
                     )}
                   </span>
                   <span className="relative">{label}</span>
@@ -202,7 +202,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <Link href="/admin" className="px-3" aria-label="Skin by Ama admin">
           <Logo className="w-[112px]" />
         </Link>
-        <p className="mt-2 px-3 text-[11px] tracking-[0.24em] text-clay uppercase">Admin</p>
+        <p className="mt-2 px-3 text-[12px] text-clay">Admin</p>
         <nav aria-label="Admin" className="mt-10">
           <NavLinks />
         </nav>
@@ -219,11 +219,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-espresso/10 bg-night/92 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
         <Link href="/admin" aria-label="Skin by Ama admin" className="flex items-center gap-2.5">
           <Logo className="w-[78px]" />
-          <span className="text-[10px] tracking-[0.24em] text-clay uppercase">Admin</span>
+          <span className="text-[12px] text-clay">Admin</span>
         </Link>
         <div className="flex items-center gap-1">
           {mode === "demo" && (
-            <span className="flex items-center gap-1 rounded-full border border-gold/30 px-2.5 py-1 text-[10px] tracking-[0.14em] text-sand uppercase">
+            <span className="flex items-center gap-1 rounded-full border border-gold/30 px-2.5 py-1 text-[10px] text-sand">
               <FlaskConical size={11} /> Demo
             </span>
           )}
@@ -245,7 +245,7 @@ export function PageTitle({ title, subtitle, actions }: { title: string; subtitl
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="display text-[clamp(2.2rem,4vw,3.2rem)]">{title}</h1>
+        <h1 className="display text-[clamp(1.7rem,3vw,2.3rem)]">{title}</h1>
         {subtitle && <p className="mt-2 text-[14px] text-clay">{subtitle}</p>}
       </div>
       {actions}

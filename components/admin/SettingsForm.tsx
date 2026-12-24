@@ -44,7 +44,7 @@ export function SettingsForm({ initial }: { initial: Editable }) {
     <form onSubmit={submit} className="mb-6 space-y-6">
       <section>
         <h2 className="eyebrow mb-3 px-1">Delivery</h2>
-        <div className="divide-y divide-espresso/10 border border-espresso/10 bg-cream">
+        <div className="divide-y divide-espresso/10 rounded-lg border border-espresso/15 bg-bone">
           {(Object.keys(s.shipping) as (keyof Editable["shipping"])[]).map((z) => (
             <div key={z} className="grid grid-cols-1 sm:grid-cols-3">
               <Field label="Zone name">
@@ -66,7 +66,7 @@ export function SettingsForm({ initial }: { initial: Editable }) {
 
       <section>
         <h2 className="eyebrow mb-3 px-1">Contact</h2>
-        <div className="divide-y divide-espresso/10 border border-espresso/10 bg-cream">
+        <div className="divide-y divide-espresso/10 rounded-lg border border-espresso/15 bg-bone">
           <Field label="Email" hint="Shown in the shop and in checkout error messages.">
             <input type="email" value={s.email} onChange={(e) => setS({ ...s, email: e.target.value })} className="field h-11" />
           </Field>
@@ -85,7 +85,7 @@ export function SettingsForm({ initial }: { initial: Editable }) {
         </div>
       </section>
 
-      {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
+      {error && <p role="alert" className="text-[14px] text-danger">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary h-12 gap-2 px-8 text-[12px]">
         {busy && <Loader2 size={15} className="animate-spin" />} Save settings
       </button>

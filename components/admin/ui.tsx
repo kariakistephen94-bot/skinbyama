@@ -8,11 +8,11 @@ import { cn } from "@/lib/format";
 
 /* Status colours (reserved, never used for data series). Always paired with an icon and a label. */
 const STATUS = {
-  good: "#0aac23",
-  warning: "#fbb315",
-  serious: "#f18a59",
-  critical: "#dc3c3d",
-  neutral: "#d6b98a",
+  good: "var(--color-ok)",
+  warning: "var(--color-warn)",
+  serious: "var(--color-clay)",
+  critical: "var(--color-danger)",
+  neutral: "var(--color-info)",
 } as const;
 
 const statusStyle: Record<OrderStatus, { color: string; Icon: typeof Clock }> = {
@@ -46,11 +46,11 @@ export function StockBadge({ stock, low }: { stock: number; low: number }) {
 
 export function Card({ title, subtitle, action, children, className }: { title?: string; subtitle?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("min-w-0 border border-espresso/10 bg-cream p-5 sm:p-6", className)}>
+    <section className={cn("min-w-0 rounded-lg border border-espresso/15 bg-bone p-5 sm:p-6", className)}>
       {(title || action) && (
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            {title && <h2 className="text-[15px] font-medium text-espresso">{title}</h2>}
+            {title && <h2 className="text-[16px] font-bold tracking-tight text-espresso">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-[12px] text-clay">{subtitle}</p>}
           </div>
           {action}
@@ -67,12 +67,12 @@ export function StatTile({ label, value, delta, period, upIsGood = true }: { lab
   const up = has && delta! >= 0;
   const good = has && (up === upIsGood);
   return (
-    <div className="min-w-0 border border-espresso/10 bg-cream p-5">
+    <div className="min-w-0 rounded-lg border border-espresso/15 bg-bone p-5">
       <p className="text-[12px] text-clay">{label}</p>
-      <p className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] font-semibold tracking-tight text-espresso tabular-nums">{value}</p>
+      <p className="mt-2 text-[clamp(1.5rem,2.6vw,2rem)] font-bold tracking-tight text-espresso tabular-nums">{value}</p>
       {has && (
         <p className="mt-2 flex flex-wrap items-center gap-1 text-[12px] text-clay">
-          <span className="inline-flex items-center gap-0.5 font-medium tabular-nums" style={{ color: good ? "#3dd15a" : "#f08a6b" }}>
+          <span className="inline-flex items-center gap-0.5 font-medium tabular-nums" style={{ color: good ? "var(--color-ok)" : "var(--color-danger)" }}>
             {up ? <ArrowUpRight size={14} aria-hidden /> : <ArrowDownRight size={14} aria-hidden />}
             {up ? "+" : "−"}
             {Math.abs(delta! * 100).toFixed(1)}%
@@ -86,14 +86,14 @@ export function StatTile({ label, value, delta, period, upIsGood = true }: { lab
 
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex w-full border border-espresso/15 bg-cream p-0.5 sm:inline-flex sm:w-auto">
+    <div role="radiogroup" aria-label={label} className="flex w-full rounded-lg border border-espresso/15 bg-bone p-0.5 sm:inline-flex sm:w-auto">
       {options.map((o) => (
         <button
           key={o.value}
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cn("flex-1 px-3 py-2 text-[12px] tracking-wide transition-colors sm:flex-none sm:py-1.5", value === o.value ? "bg-espresso text-night" : "text-clay hover:text-espresso")}
+          className={cn("flex-1 rounded-[5px] px-3 py-2 text-[12px] font-medium transition-colors sm:flex-none sm:py-1.5", value === o.value ? "bg-espresso text-night" : "text-clay hover:text-espresso")}
         >
           {o.label}
         </button>
@@ -123,10 +123,10 @@ export function SidePanel({ open, onClose, title, children }: { open: boolean; o
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col border-l border-gold/20 bg-cream"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col bg-bone"
           >
             <div className="flex items-center justify-between border-b border-espresso/10 px-5 py-4 sm:px-6">
-              <h2 className="text-[15px] font-medium text-espresso">{title}</h2>
+              <h2 className="text-[17px] font-bold tracking-tight text-espresso">{title}</h2>
               <button onClick={onClose} aria-label="Close" className="-mr-2 p-2 text-clay hover:text-espresso">
                 <X size={20} strokeWidth={1.5} />
               </button>

@@ -89,7 +89,7 @@ export function Orders() {
               onClick={() => { setFilter(f.value); setPage(0); }}
               aria-pressed={filter === f.value}
               className={cn(
-                "shrink-0 border px-3 py-1.5 text-[12px] transition-colors",
+                "shrink-0 rounded-full border px-3 py-1.5 text-[13px] transition-colors",
                 filter === f.value ? "border-espresso bg-espresso text-night" : "border-espresso/15 text-clay hover:border-espresso/40 hover:text-espresso"
               )}
             >
@@ -99,9 +99,9 @@ export function Orders() {
         </div>
       </div>
 
-      <div className="border border-espresso/10 bg-cream">
+      <div className="rounded-lg border border-espresso/15 bg-bone">
         {/* Header (desktop) */}
-        <div className="hidden grid-cols-[minmax(0,150px)_minmax(0,1.4fr)_minmax(0,1fr)_76px_130px_100px] gap-4 border-b border-espresso/10 px-5 py-3 text-[11px] tracking-[0.14em] text-clay uppercase md:grid">
+        <div className="hidden grid-cols-[minmax(0,150px)_minmax(0,1.4fr)_minmax(0,1fr)_76px_130px_100px] gap-4 border-b border-espresso/10 px-5 py-3 text-[12px] text-clay md:grid">
           <span>Order</span><span>Customer</span><span>Delivery</span><span>Date</span><span>Status</span><span className="text-right">Total</span>
         </div>
         {rows.length ? (
@@ -193,7 +193,7 @@ function OrderDetail({ order, status, onStatus }: { order: DemoOrder; status: Or
       {reached >= 0 && (
         <ol className="grid grid-cols-4 gap-1" aria-label="Order progress">
           {steps.map((s, i) => (
-            <li key={s} className="text-[11px] text-clay">
+            <li key={s} className="text-[12px] text-clay">
               <span className={cn("mb-2 block h-1", i <= reached ? "bg-series" : "bg-espresso/10")} />
               <span className={i <= reached ? "text-ink" : undefined}>{statusLabel[s]}</span>
             </li>

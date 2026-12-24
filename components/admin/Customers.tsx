@@ -64,8 +64,8 @@ export function Customers() {
         </label>
       </div>
 
-      <div className="border border-espresso/10 bg-cream">
-        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_80px_120px_110px] gap-4 border-b border-espresso/10 px-5 py-3 text-[11px] tracking-[0.14em] text-clay uppercase md:grid">
+      <div className="rounded-lg border border-espresso/15 bg-bone">
+        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_80px_120px_110px] gap-4 border-b border-espresso/10 px-5 py-3 text-[12px] text-clay md:grid">
           <span>Customer</span><span>Location</span><span className="text-right">Orders</span><span>Last order</span><span className="text-right">Spent</span>
         </div>
         {rows.length ? (

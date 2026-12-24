@@ -133,7 +133,7 @@ export function Products() {
               key={f}
               onClick={() => setStockFilter(f)}
               aria-pressed={stockFilter === f}
-              className={cn("border px-3 py-1.5 text-[12px] transition-colors", stockFilter === f ? "border-espresso bg-espresso text-night" : "border-espresso/15 text-clay hover:text-espresso")}
+              className={cn("rounded-full border px-3 py-1.5 text-[13px] transition-colors", stockFilter === f ? "border-espresso bg-espresso text-night" : "border-espresso/15 text-clay hover:text-espresso")}
             >
               {f === "all" ? "All stock" : f === "low" ? `Under ${LOW_STOCK}` : "Out of stock"}
             </button>
@@ -146,7 +146,7 @@ export function Products() {
           {grouped.map((rows) => {
             const p = rows[0].product;
             return (
-              <li key={p.id} className="grid grid-cols-1 gap-4 border border-espresso/10 bg-cream p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:items-center">
+              <li key={p.id} className="grid grid-cols-1 gap-4 rounded-lg border border-espresso/15 bg-bone p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:items-center">
                 <div className="flex min-w-0 items-center gap-4">
                   <div className="relative h-16 w-14 shrink-0 overflow-hidden" style={{ background: "var(--color-linen)" }}>
                     {(p.images?.length ?? 0) > 1 && (
@@ -162,24 +162,24 @@ export function Products() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-[14px] text-espresso">{p.name}</p>
+                    <p className="text-[14px] font-medium leading-snug text-espresso">{p.name}</p>
                     <p className="mt-0.5 text-[12px] text-clay">
-                      {p.brand ? `${p.brand} · ` : ""}{categoryName(p.category)} · {sold30.get(p.id) ?? 0} sold in 30 days
+                      <span className={p.brand ? "font-medium text-espresso" : "text-warn"}>{p.brand || "No brand set"}</span> · {categoryName(p.category)} · {sold30.get(p.id) ?? 0} sold in 30 days
                     </p>
                     <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                       {draftIds.has(p.id) && (
-                        <span className="rounded-full border border-gold/35 px-2 py-0.5 text-[10px] tracking-[0.12em] text-sand uppercase">Demo · not saved</span>
+                        <span className="rounded-full border border-gold/35 px-2 py-0.5 text-[12px] text-sand">Demo · not saved</span>
                       )}
                       {!p.published && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-espresso/20 px-2 py-0.5 text-[10px] tracking-[0.12em] text-clay uppercase">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-espresso/20 px-2 py-0.5 text-[12px] text-clay">
                           <EyeOff size={10} /> Hidden
                         </span>
                       )}
-                      <button onClick={() => setParam("edit", p.id)} className="inline-flex items-center gap-1 text-[11px] text-sand hover:text-espresso">
+                      <button onClick={() => setParam("edit", p.id)} className="inline-flex items-center gap-1 text-[12px] text-sand hover:text-espresso">
                         <Pencil size={11} /> Edit
                       </button>
                       {p.published && !p.id.startsWith("draft-") && (
-                        <Link href={storeHref(`/product/${p.slug}`)} className="inline-flex items-center gap-1 text-[11px] text-clay hover:text-espresso">
+                        <Link href={storeHref(`/product/${p.slug}`)} className="inline-flex items-center gap-1 text-[12px] text-clay hover:text-espresso">
                           View in store <ExternalLink size={11} />
                         </Link>
                       )}
@@ -195,11 +195,11 @@ export function Products() {
                         <span className="text-right text-espresso tabular-nums sm:text-left">{naira(r.price)}</span>
                         <StockBadge stock={s} low={LOW_STOCK} />
                         <span className="flex items-center justify-end gap-1">
-                          <button onClick={() => adjust(p.id, r.variantId, r.stock, -1)} aria-label={`Remove one ${p.name} ${r.variant}`} className="grid h-8 w-8 place-items-center border border-espresso/15 text-clay hover:text-espresso">
+                          <button onClick={() => adjust(p.id, r.variantId, r.stock, -1)} aria-label={`Remove one ${p.name} ${r.variant}`} className="grid h-8 w-8 place-items-center rounded-md border border-espresso/20 text-espresso hover:border-espresso">
                             <Minus size={13} />
                           </button>
                           <span className="w-10 text-center text-espresso tabular-nums" aria-live="polite">{s}</span>
-                          <button onClick={() => adjust(p.id, r.variantId, r.stock, 1)} aria-label={`Add one ${p.name} ${r.variant}`} className="grid h-8 w-8 place-items-center border border-espresso/15 text-clay hover:text-espresso">
+                          <button onClick={() => adjust(p.id, r.variantId, r.stock, 1)} aria-label={`Add one ${p.name} ${r.variant}`} className="grid h-8 w-8 place-items-center rounded-md border border-espresso/20 text-espresso hover:border-espresso">
                             <Plus size={13} />
                           </button>
                         </span>
@@ -212,7 +212,7 @@ export function Products() {
           })}
         </ul>
       ) : (
-        <p className="border border-espresso/10 bg-cream px-5 py-14 text-center text-[14px] text-clay">No products match.</p>
+        <p className="rounded-lg border border-espresso/15 bg-bone px-5 py-14 text-center text-[14px] text-clay">No products match.</p>
       )}
       <p className="mt-4 text-[12px] text-clay">
         {live ? "Stock goes down automatically when an order is paid, and back up if it is cancelled or refunded." : "Stock changes and added products are for the demo and reset when the page reloads."}
@@ -222,7 +222,7 @@ export function Products() {
       <button
         onClick={() => setAdding(true)}
         aria-label="Add product"
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-30 grid h-14 w-14 place-items-center rounded-full bg-sand text-night shadow-[0_10px_30px_-8px_var(--shadow-deep)] transition-transform active:scale-90 lg:hidden"
+        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+80px)] z-30 grid h-14 w-14 place-items-center rounded-full bg-promo text-promo-ink shadow-[0_10px_30px_-8px_var(--shadow-deep)] transition-transform active:scale-90 lg:hidden"
       >
         <Plus size={24} strokeWidth={2} />
       </button>

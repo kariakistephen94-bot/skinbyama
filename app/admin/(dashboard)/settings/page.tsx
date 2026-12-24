@@ -26,7 +26,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   return (
     <section className="mb-6">
       <h2 className="eyebrow mb-3 px-1">{title}</h2>
-      <div className="divide-y divide-espresso/10 border border-espresso/10 bg-cream">{children}</div>
+      <div className="divide-y divide-espresso/10 rounded-lg border border-espresso/15 bg-bone">{children}</div>
     </section>
   );
 }

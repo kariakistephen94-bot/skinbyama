@@ -311,7 +311,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
           <p className="truncate text-[15px] text-espresso">{name || "New product"}</p>
           <p className="mt-0.5 line-clamp-2 text-[12px] text-clay">{summary || "Your one-line summary shows here."}</p>
           <p className="mt-2 text-[13px] text-espresso tabular-nums">{from ? `${prices.length > 1 ? "From " : ""}${naira(from)}` : "—"}</p>
-          <p className="mt-2 text-[11px] text-clay">{photos.length ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"} · first is the cover` : "No photos yet · the pack illustration is used"}</p>
+          <p className="mt-2 text-[12px] text-clay">{photos.length ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"} · first is the cover` : "No photos yet · the pack illustration is used"}</p>
         </div>
       </section>
 
@@ -319,7 +319,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
       <section>
         <div className="mb-3 flex items-baseline justify-between">
           <h3 className="eyebrow">Photos</h3>
-          <span className="text-[11px] text-clay tabular-nums">{photos.length}/{MAX_PHOTOS}</span>
+          <span className="text-[12px] text-clay tabular-nums">{photos.length}/{MAX_PHOTOS}</span>
         </div>
         <ul
           className={cn("grid grid-cols-3 gap-2 sm:grid-cols-4", dragging && "outline outline-1 outline-offset-4 outline-sand")}
@@ -339,13 +339,13 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={u} alt={`Photo ${i + 1}${i === 0 ? ", cover" : ""}`} className="h-full w-full object-cover" />
               {i === 0 ? (
-                <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-sand px-2 py-0.5 text-[10px] font-medium text-night"><Star size={10} fill="currentColor" /> Cover</span>
+                <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-sand px-2 py-0.5 text-[12px] font-medium text-night"><Star size={10} fill="currentColor" /> Cover</span>
               ) : (
                 <button
                   type="button"
                   onClick={() => makeCover(u)}
                   aria-label={`Make photo ${i + 1} the cover`}
-                  className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-night/85 px-2 py-0.5 text-[10px] text-ink hover:text-sand"
+                  className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-night/85 px-2 py-0.5 text-[12px] text-ink hover:text-sand"
                 >
                   Set cover
                 </button>
@@ -365,7 +365,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex h-full w-full flex-col items-center justify-center gap-1.5 border border-dashed border-espresso/25 text-[11px] text-clay transition-colors hover:border-sand hover:text-espresso"
+                className="flex h-full w-full flex-col items-center justify-center gap-1.5 border border-dashed border-espresso/25 text-[12px] text-clay transition-colors hover:border-sand hover:text-espresso"
               >
                 <ImagePlus size={20} strokeWidth={1.5} />
                 {photos.length ? "Add more" : "Add photos"}
@@ -377,7 +377,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
         {errors.photo ? (
           <p className="mt-2 text-[12px] text-danger" role="alert">{errors.photo}</p>
         ) : (
-          <p className="mt-2 text-[11px] text-clay">Optional. Pick several at once{" "}<span className="hidden sm:inline">or drag them here</span>. Up to {MAX_PHOTOS}, each under 8MB.{live ? " Uploaded when you save." : " Shown on this device only."}</p>
+          <p className="mt-2 text-[12px] text-clay">Optional. Pick several at once{" "}<span className="hidden sm:inline">or drag them here</span>. Up to {MAX_PHOTOS}, each under 8MB.{live ? " Uploaded when you save." : " Shown on this device only."}</p>
         )}
       </section>
 
@@ -413,7 +413,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
         <div className="mb-3 flex items-center justify-between">
           <h3 className="eyebrow">Sizes and prices</h3>
         </div>
-        <div className="hidden grid-cols-[minmax(0,1fr)_110px_80px_36px] gap-2 pb-1.5 text-[11px] text-clay sm:grid">
+        <div className="hidden grid-cols-[minmax(0,1fr)_110px_80px_36px] gap-2 pb-1.5 text-[12px] text-clay sm:grid">
           <span>Size</span><span>Price (₦)</span><span>Stock</span><span />
         </div>
         <ul className="space-y-3 sm:space-y-2">
@@ -561,7 +561,7 @@ export function ProductForm({ onDone, initial }: { onDone: () => void; initial?:
           <Trash2 size={13} /> Delete product
         </button>
       )}
-      {errors.save && <p role="alert" className="text-[13px] text-danger">{errors.save}</p>}
+      {errors.save && <p role="alert" className="text-[14px] text-danger">{errors.save}</p>}
 
       <div className="sticky bottom-[calc(-1*(env(safe-area-inset-bottom)+24px))] -mx-5 -mb-[calc(env(safe-area-inset-bottom)+24px)] flex gap-3 border-t border-espresso/10 bg-cream px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+16px)] sm:-mx-6 sm:px-6">
         <button type="button" onClick={onDone} className="btn-ghost h-12 flex-1 text-[12px]">Cancel</button>

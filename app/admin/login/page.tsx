@@ -17,8 +17,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="grid min-h-dvh place-items-center bg-bone px-5 py-16">
       <div className="w-full max-w-sm">
         <Logo className="mx-auto w-[120px]" />
-        <p className="mt-3 text-center text-[11px] tracking-[0.24em] text-clay uppercase">Admin</p>
-        <div className="mt-10 border border-espresso/10 bg-cream p-6 sm:p-8">
+        <p className="mt-3 text-center text-[12px] text-clay">Admin</p>
+        <div className="mt-10 rounded-lg border border-espresso/15 bg-bone p-6 sm:p-8">
           <h1 className="display text-[2.2rem]">Sign in</h1>
           <p className="mt-2 text-[13px] text-clay">Use the email and password you were given for the store dashboard.</p>
           <LoginForm next={next && /^\/[\w-]/.test(next) ? next : home} />

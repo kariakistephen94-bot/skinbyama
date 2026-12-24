@@ -19,6 +19,9 @@
   --color-promo: #f7b733;    /* marigold: delivery strip, offers. Same in both themes */
   --color-promo-ink: #24160b;
   --color-danger: #f0957f;
+  --color-ok: #4cc96a;
+  --color-warn: #f7b733;
+  --color-info: #8fb6e8;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
@@ -47,6 +50,9 @@
   --color-gold: #b48a4e;     /* lines */
   --color-series: #a06d32;
   --color-danger: #b3361b;
+  --color-ok: #18793a;
+  --color-warn: #a35a00;
+  --color-info: #2b62a8;
 }
 
 /* Category tones are gradients set inline (some come from the database). A shop of many brands

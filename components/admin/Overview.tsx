@@ -109,7 +109,7 @@ export function Overview() {
       </div>
 
       {(s.toShip > 0 || s.awaiting > 0) && (
-        <Link href="/admin/orders?status=processing" className="group mt-4 flex items-center justify-between gap-4 border border-gold/25 bg-gold/[0.06] px-5 py-4 text-[14px] transition-colors hover:bg-gold/[0.1]">
+        <Link href="/admin/orders?status=processing" className="group mt-4 flex items-center justify-between gap-4 rounded-lg border border-gold/25 bg-gold/[0.06] px-5 py-4 text-[14px] transition-colors hover:bg-gold/[0.1]">
           <span>
             <strong className="font-medium text-espresso">{s.toShip} {s.toShip === 1 ? "order" : "orders"} to pack and ship</strong>
             {s.awaiting > 0 && <span className="text-clay"> · {s.awaiting} awaiting payment</span>}
@@ -122,19 +122,21 @@ export function Overview() {
         <Card title="Revenue" subtitle="Paid orders per day, including delivery">
           <RevenueChart data={s.series} />
         </Card>
-        <Card title="Sales by category" subtitle={`Revenue, last ${n} days`} action={<Link href="/admin/products" className="link-underline text-[12px] text-clay">Products</Link>}>
+        <Card title="Sales by category" subtitle={`Revenue, last ${n} days`} action={<Link href="/admin/products" className="text-[13px] font-medium text-espresso underline underline-offset-4">Products</Link>}>
           <BarList rows={s.cats} />
         </Card>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card title="Best sellers" subtitle="By revenue" className="lg:col-span-1" action={<Link href="/admin/products" className="link-underline text-[12px] text-clay">View all</Link>}>
+        <Card title="Best sellers" subtitle="By revenue" className="lg:col-span-1" action={<Link href="/admin/products" className="text-[13px] font-medium text-espresso underline underline-offset-4">View all</Link>}>
           <ol className="divide-y divide-espresso/10">
             {s.top.map((p, i) => (
               <li key={p.name} className="flex items-center gap-3 py-2.5 text-[13px]">
                 <span className="w-4 text-clay tabular-nums">{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-ink">{p.name}</span>
-                <span className="text-clay tabular-nums">{p.units} sold</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block leading-snug text-espresso">{p.name}</span>
+                  <span className="text-clay tabular-nums">{p.units} sold</span>
+                </span>
                 <span className="w-[88px] text-right text-espresso tabular-nums">{naira(p.revenue)}</span>
               </li>
             ))}
@@ -155,27 +157,29 @@ export function Overview() {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <Card title="Recent orders" action={<Link href="/admin/orders" className="link-underline text-[12px] text-clay">View all</Link>}>
+        <Card title="Recent orders" action={<Link href="/admin/orders" className="text-[13px] font-medium text-espresso underline underline-offset-4">View all</Link>}>
           {!demo.orders.length && <p className="text-[13px] text-clay">No orders yet. They appear here as soon as someone checks out.</p>}
           <ul className="divide-y divide-espresso/10">
             {demo.orders.slice(0, 6).map((o) => (
               <li key={o.ref}>
-                <Link href={`/admin/orders?open=${o.ref}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 text-[13px] transition-colors hover:bg-espresso/[0.03] sm:grid-cols-[180px_minmax(0,1fr)_120px_100px]">
-                  <span className="text-espresso tabular-nums">{o.ref}</span>
-                  <span className="order-3 truncate text-clay sm:order-none">{getCustomer(o.customerId)?.name} · {shortDate(o.createdAt)}</span>
-                  <StatusBadge status={o.status} className="order-4 sm:order-none" />
+                <Link href={`/admin/orders?open=${o.ref}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 text-[13px] transition-colors hover:bg-espresso/[0.03] sm:grid-cols-[minmax(0,1fr)_130px_90px]">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-espresso">{o.recipient?.name || getCustomer(o.customerId)?.name}</span>
+                    <span className="block truncate text-clay tabular-nums">{o.ref} · {shortDate(o.createdAt)}</span>
+                  </span>
+                  <StatusBadge status={o.status} className="order-3 sm:order-none" />
                   <span className="text-right text-espresso tabular-nums">{naira(o.total)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </Card>
-        <Card title="Running low" subtitle={`Under ${LOW_STOCK} units`} action={<Link href="/admin/products?stock=low" className="link-underline text-[12px] text-clay">View all</Link>}>
+        <Card title="Running low" subtitle={`Under ${LOW_STOCK} units`} action={<Link href="/admin/products?stock=low" className="text-[13px] font-medium text-espresso underline underline-offset-4">View all</Link>}>
           {low.length ? (
             <ul className="divide-y divide-espresso/10">
               {low.map((r) => (
                 <li key={r.product.id + r.variantId} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
-                  <span className="min-w-0 truncate">{r.product.name} <span className="text-clay">· {r.variant}</span></span>
+                  <span className="min-w-0 leading-snug text-espresso">{r.product.name} <span className="block text-clay">{r.variant}</span></span>
                   <span className="flex shrink-0 items-center gap-3">
                     <span className="tabular-nums text-espresso">{r.stock}</span>
                     <StockBadge stock={r.stock} low={LOW_STOCK} />

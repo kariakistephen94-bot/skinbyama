@@ -85,14 +85,14 @@ export function RevenueChart({ data, height = 260 }: { data: Point[]; height?: n
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} />
-                <text x={pad.l - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-clay text-[11px] tabular-nums">
+                <text x={pad.l - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-clay text-[12px] tabular-nums">
                   {compactNaira(t)}
                 </text>
               </g>
             ))}
             {data.map((d, i) =>
               i % xEvery === 0 || i === data.length - 1 ? (
-                <text key={i} x={x(i)} y={H - 8} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} className="fill-clay text-[11px]">
+                <text key={i} x={x(i)} y={H - 8} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} className="fill-clay text-[12px]">
                   {d.tick}
                 </text>
               ) : null
@@ -164,7 +164,7 @@ export function BarList({ rows, format = naira, unit }: { rows: { label: string;
               <div className="h-full rounded-r-[4px] transition-[width] duration-700 ease-[var(--ease-luxe)]" style={{ width: `${Math.max((r.value / max) * 100, r.value ? 1.5 : 0)}%`, background: SERIES }} />
             </div>
             {hover === i && (
-              <p className="absolute right-0 top-full z-10 mt-1 border border-espresso/15 bg-night/95 px-2.5 py-1.5 text-[11px] text-clay shadow-xl tabular-nums">
+              <p className="absolute right-0 top-full z-10 mt-1 border border-espresso/15 bg-night/95 px-2.5 py-1.5 text-[12px] text-clay shadow-xl tabular-nums">
                 {((r.value / total) * 100).toFixed(1)}% of total{r.sub ? ` · ${r.sub}` : ""}
               </p>
             )}
@@ -191,7 +191,7 @@ export function BarList({ rows, format = naira, unit }: { rows: { label: string;
 
 function TableToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
-    <button onClick={onToggle} aria-expanded={open} className="mt-4 text-[11px] tracking-[0.16em] text-clay uppercase transition-colors hover:text-espresso">
+    <button onClick={onToggle} aria-expanded={open} className="mt-4 text-[12px] text-clay transition-colors hover:text-espresso">
       {open ? "Hide table" : "Show as table"}
     </button>
   );

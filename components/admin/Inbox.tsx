@@ -37,7 +37,7 @@ export function Inbox() {
     return (
       <>
         <PageTitle title="Inbox" subtitle="Messages from the contact form and newsletter sign-ups" />
-        <p className="border border-espresso/10 bg-cream px-5 py-14 text-center text-[14px] text-clay">
+        <p className="rounded-lg border border-espresso/15 bg-bone px-5 py-14 text-center text-[14px] text-clay">
           Connect Supabase to collect contact messages and newsletter sign-ups here. In demo mode the forms check what was typed and store nothing.
         </p>
       </>
@@ -68,7 +68,7 @@ export function Inbox() {
               {list.map((m) => {
                 const isDone = handled(m.id, m.handled);
                 return (
-                  <li key={m.id} className={cn("border border-espresso/10 bg-cream p-4 sm:p-5", isDone && "opacity-60")}>
+                  <li key={m.id} className={cn("rounded-lg border border-espresso/15 bg-bone p-4 sm:p-5", isDone && "opacity-60")}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-[14px] text-espresso">
                         {m.name} <span className="text-[12px] text-clay">· {m.email}</span>
@@ -78,10 +78,10 @@ export function Inbox() {
                     {m.product && <p className="mt-1 text-[12px] text-sand">About {m.product}</p>}
                     <p className="mt-3 whitespace-pre-line text-[14px] leading-relaxed text-ink/85">{m.message}</p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Skin by Ama")}`} className="btn-ghost h-9 gap-1.5 px-4 text-[11px]">
+                      <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Skin by Ama")}`} className="btn-ghost h-9 gap-1.5 px-4 text-[12px]">
                         <Mail size={13} /> Reply by email
                       </a>
-                      <button onClick={() => toggle(m.id, !isDone)} className="btn-ghost h-9 gap-1.5 px-4 text-[11px]">
+                      <button onClick={() => toggle(m.id, !isDone)} className="btn-ghost h-9 gap-1.5 px-4 text-[12px]">
                         {isDone ? <><Undo2 size={13} /> Mark as open</> : <><Check size={13} /> Mark as answered</>}
                       </button>
                     </div>
@@ -90,7 +90,7 @@ export function Inbox() {
               })}
             </ul>
           ) : (
-            <p className="border border-espresso/10 bg-cream px-5 py-14 text-center text-[14px] text-clay">{messages.length ? "All caught up." : "No messages yet."}</p>
+            <p className="rounded-lg border border-espresso/15 bg-bone px-5 py-14 text-center text-[14px] text-clay">{messages.length ? "All caught up." : "No messages yet."}</p>
           )}
         </>
       ) : subscribers.length ? (
@@ -99,12 +99,12 @@ export function Inbox() {
             <a
               href={`data:text/csv;charset=utf-8,${encodeURIComponent(["email,signed_up", ...subscribers.map((s) => `${s.email},${s.createdAt}`)].join("\n"))}`}
               download="newsletter-subscribers.csv"
-              className="btn-ghost h-9 px-4 text-[11px]"
+              className="btn-ghost h-9 px-4 text-[12px]"
             >
               Export CSV
             </a>
           </div>
-          <ul className="divide-y divide-espresso/10 border border-espresso/10 bg-cream">
+          <ul className="divide-y divide-espresso/10 rounded-lg border border-espresso/15 bg-bone">
             {subscribers.map((s) => (
               <li key={s.email} className="flex justify-between gap-4 px-5 py-3 text-[13px]">
                 <span className="truncate text-ink">{s.email}</span>
@@ -114,7 +114,7 @@ export function Inbox() {
           </ul>
         </>
       ) : (
-        <p className="border border-espresso/10 bg-cream px-5 py-14 text-center text-[14px] text-clay">No sign-ups yet.</p>
+        <p className="rounded-lg border border-espresso/15 bg-bone px-5 py-14 text-center text-[14px] text-clay">No sign-ups yet.</p>
       )}
     </>
   );
