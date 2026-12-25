@@ -1,46 +1,63 @@
+"use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { getBrands, getCategories, getProducts } from "@/lib/commerce";
-import { ProductThumb } from "@/components/product/ProductCard";
-import type { Product } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { getByCategory, getCategories } from "@/lib/commerce";
+import { HeroVisual } from "./HeroVisual";
 
-/** One product from each category, in stock first, so the shelf shows the range. */
-function shelf(limit: number) {
-  const all = [...getProducts()].sort((a, b) => Number(b.inStock) - Number(a.inStock) || Number(Boolean(b.images)) - Number(Boolean(a.images)));
-  const picks = getCategories().map((c) => all.find((p) => p.category === c.slug)).filter(Boolean) as Product[];
-  return picks.slice(0, limit);
-}
+const DisplayScene = dynamic(() => import("@/components/three/DisplayScene"), { ssr: false });
 
+/** The shop's categories on a turning 3D display, with a link to the one in front. */
 export function Hero() {
-  const items = shelf(6);
-  const brands = getBrands();
+  const categories = getCategories();
+  const [turn, setTurn] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const n = categories.length;
+
+  // Turns by itself until the shopper takes over.
+  useEffect(() => {
+    if (!auto || paused || n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setTurn((x) => x + 1), 3800);
+    return () => clearInterval(t);
+  }, [auto, paused, n]);
+
+  if (!n) return null;
+  const go = (by: number) => {
+    setAuto(false);
+    setTurn((x) => x + by);
+  };
+  const current = categories[((turn % n) + n) % n];
+  const count = getByCategory(current.slug).length;
+  const arrow = "grid h-12 w-12 shrink-0 place-items-center rounded-full border border-espresso/25 text-espresso transition-colors hover:border-espresso hover:bg-espresso hover:text-night";
+
   return (
-    <section className="container-x pt-4 lg:pt-6">
-      <div className="grid grid-cols-1 overflow-hidden rounded-xl bg-promo text-promo-ink lg:grid-cols-[1fr_1.15fr]">
-        <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
-          <h1 className="text-[clamp(2.1rem,4.6vw,3.9rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-balance">
-            Body care, perfume and supplements in one shop
-          </h1>
-          <p className="mt-4 max-w-md text-[16px] leading-relaxed">
-            {brands.length > 1 ? `Shop ${brands.length} brands` : "Shop different brands"} in one order. We pack it in Lagos and deliver across Nigeria.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/shop" className="btn bg-promo-ink text-white hover:bg-black">Shop all products</Link>
-            {brands.length > 1 ? (
-              <Link href="/brands" className="btn border border-promo-ink/40 hover:border-promo-ink">Shop by brand</Link>
-            ) : (
-              <Link href="/shop?tag=bestseller" className="btn border border-promo-ink/40 hover:border-promo-ink">See bestsellers</Link>
-            )}
-          </div>
-        </div>
-        <ul className="grid grid-cols-3 gap-2 p-2 pt-0 sm:gap-3 sm:p-3 sm:pt-0 lg:grid-rows-2 lg:pl-0 lg:pt-3">
-          {items.map((p) => (
-            <li key={p.id}>
-              <Link href={`/product/${p.slug}`} aria-label={p.name} className="relative grid aspect-square h-full w-full place-items-center overflow-hidden rounded-lg bg-white/85 lg:aspect-auto lg:min-h-[210px] transition-colors hover:bg-white">
-                <ProductThumb product={p} sizes="(min-width: 1024px) 18vw, 33vw" className="absolute inset-0 m-auto h-[88%] w-auto" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+    <section
+      className="hero-stage relative overflow-hidden lg:h-[min(calc(100svh-150px),760px)] lg:min-h-[600px]"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="container-x relative z-10 pt-9 text-center lg:pt-12">
+        <h1 className="font-headline text-[clamp(2.4rem,5vw,4.4rem)] font-normal leading-[1] tracking-[-0.035em] text-balance text-espresso">
+          Good things for <span className="text-sand">your skin</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-[32rem] text-[16px] leading-relaxed text-ink/85">
+          Body care, perfume and supplements from different brands, delivered across Nigeria.
+        </p>
+      </div>
+      <HeroVisual still="hero" className="-mt-4 h-[330px] sm:h-[400px] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto" fit="lg:object-cover">
+        {(p) => <DisplayScene {...p} forms={categories.map((c) => c.form)} turn={turn} />}
+      </HeroVisual>
+      <div className="container-x relative z-10 flex items-center justify-center gap-4 pb-8 lg:absolute lg:inset-x-0 lg:bottom-7 lg:pb-0">
+        <button onClick={() => go(-1)} aria-label="Previous category" className={arrow}><ChevronLeft size={20} /></button>
+        <Link href={`/shop/${current.slug}`} className="btn-primary min-w-[220px] flex-col !gap-0 !h-14 leading-tight sm:min-w-[260px]">
+          <span className="flex items-center gap-2 text-[16px]">{current.name} <ArrowRight size={16} /></span>
+          <span className="text-[12px] font-normal opacity-75">{count} {count === 1 ? "product" : "products"}</span>
+        </Link>
+        <button onClick={() => go(1)} aria-label="Next category" className={arrow}><ChevronRight size={20} /></button>
       </div>
     </section>
   );

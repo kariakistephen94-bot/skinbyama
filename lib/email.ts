@@ -50,13 +50,13 @@ export const receiptPath = (ref: string) => `/order/${ref}/receipt`;
 function layout(o: Order, { title, intro, button }: { title: string; intro: string; button: { label: string; href: string } }) {
   const c = o.customer;
   const row = (l: string, r: string, strong = false) =>
-    `<tr><td style="padding:6px 0;color:${strong ? "#24160b" : "#74593f"};${strong ? "font-weight:600" : ""}">${esc(l)}</td><td align="right" style="padding:6px 0;white-space:nowrap;${strong ? "font-weight:600" : ""}">${esc(r)}</td></tr>`;
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f7efe4;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#24160b">
-<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fffbf5"><tr><td style="padding:32px">
+    `<tr><td style="padding:6px 0;color:${strong ? "#402400" : "#74593f"};${strong ? "font-weight:600" : ""}">${esc(l)}</td><td align="right" style="padding:6px 0;white-space:nowrap;${strong ? "font-weight:600" : ""}">${esc(r)}</td></tr>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f5e8d6;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#402400">
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#fdf5ea"><tr><td style="padding:32px">
 <p style="margin:0 0 24px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#8f6229">${esc(brand.name)}</p>
 <h1 style="margin:0 0 12px;font-family:Georgia,serif;font-weight:400;font-size:28px;line-height:1.2">${esc(title)}</h1>
 <p style="margin:0 0 24px">${esc(intro)}</p>
-<p style="margin:0 0 28px"><a href="${esc(button.href)}" style="display:inline-block;background:#24160b;color:#fdf8f1;text-decoration:none;padding:13px 24px;font-size:13px">${esc(button.label)}</a></p>
+<p style="margin:0 0 28px"><a href="${esc(button.href)}" style="display:inline-block;background:#402400;color:#fdf5ea;text-decoration:none;padding:13px 24px;font-size:13px">${esc(button.label)}</a></p>
 <p style="margin:0 0 8px;font-size:13px;color:#74593f">Order ${esc(o.ref)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e6d8c4;font-size:14px">
 ${o.lines.map((l) => row(`${l.quantity} × ${l.name} (${l.variant})`, naira(l.total))).join("\n")}

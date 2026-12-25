@@ -22,6 +22,15 @@ const manrope = localFont({
   fallback: ["system-ui", "sans-serif"],
 });
 
+/** The hero headline: the serif closest to the one in the brand guide. */
+const newsreader = localFont({
+  src: "./fonts/newsreader.woff2",
+  weight: "200 800",
+  variable: "--font-newsreader",
+  display: "swap",
+  fallback: ["Georgia", "serif"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl || "http://localhost:3000"),
   title: { default: "Skin by Ama | Body care, perfume and supplements in Nigeria", template: "%s · Skin by Ama" },
@@ -40,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const catalog = await loadCatalog();
   return (
     // The theme script sets data-theme on <html> before React hydrates.
-    <html lang="en" data-theme="light" className={manrope.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${manrope.variable} ${newsreader.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

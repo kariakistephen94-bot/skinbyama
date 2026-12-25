@@ -2,27 +2,32 @@
 
 @theme {
   /* Dark theme. Surfaces, deepest → lifted */
-  --color-night: #0f0d0c;
-  --color-bone: #161413;   /* page */
-  --color-cream: #201d1b;  /* surface */
-  --color-linen: #2a2623;  /* raised panel, behind products */
-  --color-umber: #383330;  /* highest surface / hover */
+  --color-night: #0e0e0e;
+  --color-bone: #171717;   /* page */
+  --color-cream: #201e1b;  /* surface */
+  --color-linen: #2b2823;  /* raised panel, behind products */
+  --color-umber: #3a352d;  /* highest surface / hover */
   /* Foreground, strongest → quietest */
-  --color-espresso: #f7f3ef; /* headings, primary fills */
-  --color-ink: #ddd6cf;      /* body copy */
-  --color-cocoa: #e0b878;
-  --color-clay: #a89e95;     /* muted */
+  --color-espresso: #fdf5ea; /* headings, primary fills */
+  --color-ink: #e3dacd;      /* body copy */
+  --color-cocoa: #e3b878;
+  --color-clay: #aa9f90;     /* muted */
   /* Accent */
-  --color-sand: #eebf6a;
-  --color-gold: #c39a5b;     /* lines */
-  --color-series: #d0a05a;   /* chart series, ≥3:1 on surfaces */
-  --color-promo: #f7b733;    /* marigold: delivery strip, offers. Same in both themes */
-  --color-promo-ink: #24160b;
+  --color-sand: #f0b45f;
+  --color-gold: #c79a55;     /* lines */
+  --color-series: #d9a659;   /* chart series, ≥3:1 on surfaces */
+  --color-promo: #f0b45f;    /* amber from the brand guide: badges, offers. Same in both themes */
+  --color-promo-ink: #402400;
+  /* The brand guide's own colours, the same in both themes: brown, black and cream. */
+  --color-brand: #402400;
+  --color-black: #171717;
+  --color-paper: #fdf5ea;
   --color-danger: #f0957f;
   --color-ok: #4cc96a;
-  --color-warn: #f7b733;
+  --color-warn: #f0b45f;
   --color-info: #8fb6e8;
 
+  --font-headline: var(--font-newsreader), Georgia, serif; /* hero headline only */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
@@ -37,18 +42,18 @@
    Chosen with the switcher (components/ThemeToggle.tsx) and stored in localStorage. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-night: #ffffff;
-  --color-bone: #ffffff;   /* page */
-  --color-cream: #f8f6f4;  /* surface */
-  --color-linen: #f1eeeb;  /* raised panel, behind products */
-  --color-umber: #e4dfda;  /* highest surface / hover */
-  --color-espresso: #24160b; /* headings, primary fills */
-  --color-ink: #43382f;      /* body copy */
-  --color-cocoa: #8a5a2c;
-  --color-clay: #6b6058;     /* muted */
-  --color-sand: #85520f;     /* accent */
-  --color-gold: #b48a4e;     /* lines */
-  --color-series: #a06d32;
+  --color-night: #fffaf3;
+  --color-bone: #fdf5ea;   /* page */
+  --color-cream: #f8ecdc;  /* surface */
+  --color-linen: #f5e8d6;  /* raised panel, behind products */
+  --color-umber: #ead9c2;  /* highest surface / hover */
+  --color-espresso: #402400; /* headings, primary fills */
+  --color-ink: #171717;      /* body copy */
+  --color-cocoa: #8a5414;
+  --color-clay: #6d5b48;     /* muted */
+  --color-sand: #8a5414;     /* accent */
+  --color-gold: #b98a45;     /* lines */
+  --color-series: #9a6424;
   --color-danger: #b3361b;
   --color-ok: #18793a;
   --color-warn: #a35a00;
@@ -59,7 +64,12 @@
    needs one quiet backdrop for every product, so they are all replaced by a flat panel. */
 [style*="radial-gradient"] { background: var(--color-linen) !important; }
 :root { --shadow-deep: rgba(0, 0, 0, 0.6); }
-:root[data-theme="light"] { --shadow-deep: rgba(36, 22, 11, 0.18); }
+:root[data-theme="light"] { --shadow-deep: rgba(64, 36, 0, 0.18); }
+
+/* The hero follows the theme: a sunlit cream studio, or the brand brown lit from behind the scene. */
+:root { --hero-glow: #6b4310; --hero-mid: #4b2b03; --hero-edge: #402400; }
+:root[data-theme="light"] { --hero-glow: #fffdf8; --hero-mid: #faecd6; --hero-edge: #efdaba; }
+.hero-stage { background: radial-gradient(70% 80% at 50% 58%, var(--hero-glow) 0%, var(--hero-mid) 58%, var(--hero-edge) 100%); }
 
 /* Theme-specific artwork (logo, switcher icon). These rules only hide, so elements keep their display. */
 :root:not([data-theme="light"]) :is(.on-light-only, .in-light-theme) { display: none; }

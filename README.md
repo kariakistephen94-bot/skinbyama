@@ -2,7 +2,7 @@
 
 A body care, perfume and supplement shop that sells products from many brands.
 
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · Lucide.
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · React Three Fiber (hero) · Framer Motion · Zustand · Lucide.
 
 ## Run
 
@@ -129,7 +129,7 @@ the same deployment as the shop; `middleware.ts` sends each host to its part. On
 
 ```
 app/                     routes (home, shop, shop/[category], brands, product/[slug], checkout, order/[ref], about, contact, faq, shipping, api/*)
-components/home          promo banner, categories, bestsellers, brands, new in, sets, delivery facts
+components/home          3D category display, categories, bestsellers, brands, new in, sets, delivery facts
 components/product       PackShot, ProductCard, QuickView, PurchaseControls, ProductDetail
 components/cart          CartDrawer, Checkout
 components/shop          ShopView (search, filters, sort)
@@ -144,5 +144,9 @@ reference/               the competitor screenshots supplied as reference
 
 **Brands:** set each product's brand in the dashboard. The Brands menu, the `/brands` page, the brand filter and "Shop by brand" appear once
 products from two or more brands are in the shop.
+
+**Brand colours** (from the brand guide): brown `#402400`, black `#171717`, cream `#FDF5EA`, with gold and amber accents. They are the tokens in `app/globals.css`.
+
+**Hero:** `components/three/DisplayScene.tsx` (3D) over still pictures in `public/brand/hero-*.webp`. If you change the scene, take new pictures of it (wide and tall, light and dark), because they show while it loads and on devices that can't run it.
 
 Motion respects `prefers-reduced-motion`.

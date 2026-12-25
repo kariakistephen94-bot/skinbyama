@@ -64,7 +64,7 @@ export function Header() {
 
   return (
     <>
-      <div className="bg-promo text-promo-ink">
+      <div className="bg-brand text-paper">
         <p className="container-x flex justify-center gap-x-8 py-2 text-center text-[13px] font-medium">
           <span>Free delivery over {naira(brand.freeShippingThreshold)}</span>
           <span className="hidden sm:inline">Lagos: {brand.shipping.lagos.eta}</span>
